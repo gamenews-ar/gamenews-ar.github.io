@@ -25,6 +25,7 @@ main{width:100%;margin:0;padding:0 0 70px}
 @keyframes heroZoom{from{transform:scale(1.08)}to{transform:scale(1)}}
 @keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 .hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:heroZoom 6.5s ease-out both}
+.hero picture{position:absolute;inset:0;display:block}
 .hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,14,.45),rgba(5,8,14,0) 32%,rgba(5,8,14,.45) 66%,rgba(5,8,14,.95)),linear-gradient(270deg,rgba(5,8,14,.66),rgba(5,8,14,0) 60%)}
 html[dir=ltr] .hero .shade{background:linear-gradient(180deg,rgba(5,8,14,.45),rgba(5,8,14,0) 32%,rgba(5,8,14,.45) 66%,rgba(5,8,14,.95)),linear-gradient(90deg,rgba(5,8,14,.66),rgba(5,8,14,0) 60%)}
 .hero .content{position:relative;z-index:2;width:min(1200px,100%);margin:0 auto;padding:34px 18px 92px;animation:rise .7s ease both}
@@ -79,7 +80,7 @@ h2.sec span{color:var(--accent)}
 .srcbtn{display:inline-block;margin-top:28px;background:var(--accent);color:#10140a;font-weight:900;padding:13px 26px;border-radius:14px}
 .back{color:var(--accent2);font-weight:800}
 footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;padding:28px;font-weight:700}
-@media(max-width:640px){.hero{height:100svh;min-height:540px}.hero .content{padding:22px 18px 98px}.harrow{display:none}nav{display:none}.article .cover{height:240px}.dots{inset-inline-end:18px;bottom:26px}}
+@media(max-width:640px){.hero{height:100svh;min-height:540px}.hero .content{padding:22px 18px 98px}.harrow{display:none}.hero img.bg{object-position:50% 28%!important}nav{display:none}.article .cover{height:240px}.dots{inset-inline-end:18px;bottom:26px}}
 </style>
 </head>
 <body>
@@ -92,20 +93,20 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
 <footer id="foot"></footer>
 <script>
 const GAMES=[
-{slug:'pubg-mobile',img:'images/pubg-mobile.jpg',hero:'images/hero/pubg-mobile.jpg',pos:'50% 45%',ar:'PUBG Mobile',en:'PUBG Mobile',c:['#f59e0b','#7c2d12']},
-{slug:'free-fire',img:'images/free-fire.jpg',hero:'images/hero/free-fire.jpg',pos:'55% 40%',ar:'Free Fire',en:'Free Fire',c:['#ef4444','#450a0a']},
-{slug:'fortnite',img:'images/fortnite.jpg',hero:'images/hero/fortnite.jpg',pos:'50% 40%',ar:'Fortnite',en:'Fortnite',c:['#8b5cf6','#1e1b4b']},
-{slug:'valorant',img:'images/valorant.jpg',hero:'images/hero/valorant.jpg',pos:'50% 45%',ar:'Valorant',en:'Valorant',c:['#ff4655','#111827']},
-{slug:'minecraft',img:'images/minecraft.jpg',hero:'images/hero/minecraft.jpg',pos:'50% 50%',ar:'Minecraft',en:'Minecraft',c:['#22c55e','#052e16']},
-{slug:'roblox',img:'images/roblox.jpg',hero:'images/hero/roblox.jpg',pos:'50% 45%',ar:'Roblox',en:'Roblox',c:['#e5e7eb','#374151']},
-{slug:'league-of-legends',img:'images/league-of-legends.jpg',hero:'images/hero/league-of-legends.jpg',pos:'55% 40%',ar:'League of Legends',en:'League of Legends',c:['#0ea5e9','#082f49']},
-{slug:'call-of-duty-mobile',img:'images/call-of-duty-mobile.jpg',hero:'images/hero/call-of-duty-mobile.jpg',pos:'60% 45%',ar:'Call of Duty Mobile',en:'Call of Duty Mobile',c:['#84cc16','#1a2e05']},
-{slug:'ea-sports-fc-27',img:'images/ea-sports-fc-27.jpg',hero:'images/hero/ea-sports-fc-27.jpg',pos:'68% 35%',ar:'EA Sports FC 27',en:'EA Sports FC 27',c:['#06b6d4','#083344']},
-{slug:'counter-strike-2',img:'images/counter-strike-2.jpg',hero:'images/hero/counter-strike-2.jpg',pos:'35% 45%',ar:'Counter-Strike 2',en:'Counter-Strike 2',c:['#f97316','#431407']},
-{slug:'genshin-impact',img:'images/genshin-impact.jpg',hero:'images/hero/genshin-impact.jpg',pos:'50% 45%',ar:'Genshin Impact',en:'Genshin Impact',c:['#38bdf8','#312e81']},
-{slug:'mobile-legends',img:'images/mobile-legends.jpg',hero:'images/hero/mobile-legends.jpg',pos:'50% 45%',ar:'Mobile Legends',en:'Mobile Legends: Bang Bang',c:['#6366f1','#111827']},
-{slug:'brawl-stars',img:'images/brawl-stars.jpg',hero:'images/hero/brawl-stars.jpg',pos:'50% 50%',ar:'Brawl Stars',en:'Brawl Stars',c:['#eab308','#713f12']},
-{slug:'clash-royale',img:'images/clash-royale.jpg',hero:'images/hero/clash-royale.jpg',pos:'45% 55%',ar:'Clash Royale',en:'Clash Royale',c:['#3b82f6','#172554']}
+{slug:'pubg-mobile',img:'images/pubg-mobile.jpg',hero:'images/hero/pubg-mobile.jpg',heroM:'images/hero-m/pubg-mobile.jpg',pos:'50% 45%',ar:'PUBG Mobile',en:'PUBG Mobile',c:['#f59e0b','#7c2d12']},
+{slug:'free-fire',img:'images/free-fire.jpg',hero:'images/hero/free-fire.jpg',heroM:'images/hero-m/free-fire.jpg',pos:'55% 40%',ar:'Free Fire',en:'Free Fire',c:['#ef4444','#450a0a']},
+{slug:'fortnite',img:'images/fortnite.jpg',hero:'images/hero/fortnite.jpg',heroM:'images/hero-m/fortnite.jpg',pos:'50% 40%',ar:'Fortnite',en:'Fortnite',c:['#8b5cf6','#1e1b4b']},
+{slug:'valorant',img:'images/valorant.jpg',hero:'images/hero/valorant.jpg',heroM:'images/hero-m/valorant.jpg',pos:'50% 45%',ar:'Valorant',en:'Valorant',c:['#ff4655','#111827']},
+{slug:'minecraft',img:'images/minecraft.jpg',hero:'images/hero/minecraft.jpg',heroM:'images/hero-m/minecraft.jpg',pos:'50% 50%',ar:'Minecraft',en:'Minecraft',c:['#22c55e','#052e16']},
+{slug:'roblox',img:'images/roblox.jpg',hero:'images/hero/roblox.jpg',heroM:'images/hero-m/roblox.jpg',pos:'50% 45%',ar:'Roblox',en:'Roblox',c:['#e5e7eb','#374151']},
+{slug:'league-of-legends',img:'images/league-of-legends.jpg',hero:'images/hero/league-of-legends.jpg',heroM:'images/hero-m/league-of-legends.jpg',pos:'55% 40%',ar:'League of Legends',en:'League of Legends',c:['#0ea5e9','#082f49']},
+{slug:'call-of-duty-mobile',img:'images/call-of-duty-mobile.jpg',hero:'images/hero/call-of-duty-mobile.jpg',heroM:'images/hero-m/call-of-duty-mobile.jpg',pos:'60% 45%',ar:'Call of Duty Mobile',en:'Call of Duty Mobile',c:['#84cc16','#1a2e05']},
+{slug:'ea-sports-fc-27',img:'images/ea-sports-fc-27.jpg',hero:'images/hero/ea-sports-fc-27.jpg',heroM:'images/hero-m/ea-sports-fc-27.jpg',pos:'68% 35%',ar:'EA Sports FC 27',en:'EA Sports FC 27',c:['#06b6d4','#083344']},
+{slug:'counter-strike-2',img:'images/counter-strike-2.jpg',hero:'images/hero/counter-strike-2.jpg',heroM:'images/hero-m/counter-strike-2.jpg',pos:'35% 45%',ar:'Counter-Strike 2',en:'Counter-Strike 2',c:['#f97316','#431407']},
+{slug:'genshin-impact',img:'images/genshin-impact.jpg',hero:'images/hero/genshin-impact.jpg',heroM:'images/hero-m/genshin-impact.jpg',pos:'50% 45%',ar:'Genshin Impact',en:'Genshin Impact',c:['#38bdf8','#312e81']},
+{slug:'mobile-legends',img:'images/mobile-legends.jpg',hero:'images/hero/mobile-legends.jpg',heroM:'images/hero-m/mobile-legends.jpg',pos:'50% 45%',ar:'Mobile Legends',en:'Mobile Legends: Bang Bang',c:['#6366f1','#111827']},
+{slug:'brawl-stars',img:'images/brawl-stars.jpg',hero:'images/hero/brawl-stars.jpg',heroM:'images/hero-m/brawl-stars.jpg',pos:'50% 50%',ar:'Brawl Stars',en:'Brawl Stars',c:['#eab308','#713f12']},
+{slug:'clash-royale',img:'images/clash-royale.jpg',hero:'images/hero/clash-royale.jpg',heroM:'images/hero-m/clash-royale.jpg',pos:'45% 55%',ar:'Clash Royale',en:'Clash Royale',c:['#3b82f6','#172554']}
 ];
 const CATS={update:['تحديث','Update'],event:['فعالية','Event'],character:['شخصية','Character'],map:['خريطة','Map'],tournament:['بطولة','Tournament'],'coming-soon':['قادم قريباً','Coming Soon']};
 const T={
@@ -126,7 +127,7 @@ const storyImg=s=>goodImg(s.imageUrl)?s.imageUrl:game(s.gameSlug).img;
 const cat=s=>(CATS[s.category]||CATS.update)[lang==='ar'?0:1];
 const fmtDate=d=>{try{return new Date(d).toLocaleDateString(lang==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}};
 function thumb(s,h){const g=game(s.gameSlug);
- return `<div class="thumb" ${h?`style="height:${h}px"`:''};background:linear-gradient(135deg,${g.c[0]},${g.c[1]})"><img src="${esc(storyImg(s))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${g.img}'"><div class="gname">${esc(g[lang])}</div></div>`}
+ return `<div class="thumb" ${h?`style="height:${h}px"`:''};background:linear-gradient(135deg,${g.c[0]},${g.c[1]})"><img src="${esc(storyImg(s))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${g.img}'"></picture><div class="gname">${esc(g[lang])}</div></div>`}
 function card(s){const on=savedIds.includes(s.id);
  return `<article class="card"><a href="#/article/${s.id}">${thumb(s)}</a><div class="body">
  <div class="row"><span class="chip blue" style="margin:0">${esc(cat(s))}</span><span class="meta" style="margin:0">${fmtDate(s.publishedDate)}</span></div>
@@ -140,12 +141,12 @@ const cleanSummary=s=>{const t=(summary(s)||'').trim();if(!t||t===title(s))retur
  return /automated queries|unusual traffic|recaptcha|enable javascript|accept cookies|are you a robot/i.test(t)?'':t};
 function heroHTML(){const slides=heroSlides();if(!slides.length)return '';
  const idx=heroIdx%slides.length,{g,s}=slides[idx];
- const nx=new Image();nx.src=slides[(idx+1)%slides.length].g.hero;
+ const nx=new Image();const ng=slides[(idx+1)%slides.length].g;nx.src=innerWidth<=700?ng.heroM:ng.hero;
  const head=s?title(s):g[lang];
  const text=s?cleanSummary(s):T[lang].heroEmpty.replace('{game}',g[lang]);
  const link=s?`#/article/${s.id}`:`#/game/${g.slug}`;
  return `<section class="hero" onmouseenter="pauseHero()" onmouseleave="resumeHero()">
- <img class="bg" src="${g.hero}" style="object-position:${g.pos}" alt="${esc(g[lang])}" onerror="this.onerror=null;this.src='${g.img}'">
+ <picture><source media="(max-width:700px)" srcset="${g.heroM}"><img class="bg" src="${g.hero}" style="object-position:${g.pos}" alt="${esc(g[lang])}" onerror="this.onerror=null;this.src='${g.img}'">
  <div class="shade"></div>
  <button class="harrow prev" aria-label="prev" onclick="stepHero(-1)">${lang==='ar'?'›':'‹'}</button>
  <button class="harrow next" aria-label="next" onclick="stepHero(1)">${lang==='ar'?'‹':'›'}</button>
@@ -206,7 +207,7 @@ $('#langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';localStorage.setItem('lang
 addEventListener('hashchange',render);
 fetch('news.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  stories=(d.stories||[]).sort((a,b)=>String(b.publishedDate).localeCompare(String(a.publishedDate)));
- updatedAt=d.updatedAt||null;GAMES.slice(0,3).forEach(g=>{const i=new Image();i.src=g.hero});render();
+ updatedAt=d.updatedAt||null;GAMES.slice(0,3).forEach(g=>{const i=new Image();i.src=innerWidth<=700?g.heroM:g.hero});render();
 }).catch(()=>render());
 render();
 </script>
