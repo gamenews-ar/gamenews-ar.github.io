@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import quote_plus
+from urllib.parse import quote_plus, urljoin
 
 import requests
 
@@ -77,42 +77,158 @@ def clean_text(raw, limit=600):
 def translate_ar(text):
     if not text or GoogleTranslator is None:
         return text
-    try:
-        return GoogleTranslator(source="auto", target="ar").translate(text[:4500]) or text
-    except Exception as exc:
-        print(f"  translate failed: {exc}", file=sys.stderr)
-        return text
+    # Translate paragraph by paragraph so long article bodies stay
+    # under the translator limit and keep their line breaks.
+    out = []
+    for para in text.split("\n\n"):
+        para = para.strip()
+        if not para:
+            continue
+        try:
+            out.append(GoogleTranslator(source="auto", target="ar").translate(para[:4500]) or para)
+        except Exception as exc:
+            print(f"  translate failed: {exc}", file=sys.stderr)
+            out.append(para)
+    return "\n\n".join(out) or text
 
 
-class MetaParser(HTMLParser):
+BOILERPLATE = [
+    "cookie", "privacy policy", "terms of service", "terms of use",
+    "all rights reserved", "copyright", "subscribe", "newsletter",
+    "follow us", "sign up", "log in", "download now", "play for free",
+    "official site", "support", "careers", "press", "advertise",
+]
+
+SKIP_TAGS = {"script", "style", "nav", "header", "footer", "aside",
+             "form", "button", "svg", "noscript", "select", "textarea"}
+TEXT_TAGS = {"p", "li", "h2", "h3"}
+
+
+class PageParser(HTMLParser):
+    """Collect meta tags plus the visible article paragraphs of a page."""
+
     def __init__(self):
-        super().__init__()
+        super().__init__(convert_charrefs=True)
         self.meta = {}
+        self.paragraphs = []
+        self.ld_json = []
+        self._skip_depth = 0
+        self._capture = None        # tag name currently being captured
+        self._buf = []
+        self._in_ld = False
+        self._ld_buf = []
 
     def handle_starttag(self, tag, attrs):
-        if tag != "meta":
-            return
         a = dict(attrs)
-        key = a.get("property") or a.get("name") or ""
-        if key in ("og:description", "description", "og:image", "twitter:image") and a.get("content"):
-            self.meta.setdefault(key, a["content"])
+        if tag == "meta":
+            key = a.get("property") or a.get("name") or ""
+            if key in ("og:description", "description", "og:image",
+                       "twitter:image", "og:title") and a.get("content"):
+                self.meta.setdefault(key, a["content"])
+            return
+        if tag == "script" and a.get("type") == "application/ld+json":
+            self._in_ld = True
+            self._ld_buf = []
+            return
+        if tag in SKIP_TAGS:
+            self._skip_depth += 1
+            return
+        if self._skip_depth == 0 and tag in TEXT_TAGS and self._capture is None:
+            self._capture = tag
+            self._buf = []
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self._in_ld:
+            self._in_ld = False
+            self.ld_json.append("".join(self._ld_buf))
+            return
+        if tag in SKIP_TAGS and self._skip_depth > 0:
+            self._skip_depth -= 1
+            return
+        if self._capture == tag:
+            text = clean_text(" ".join(self._buf), 1200)
+            if text:
+                self.paragraphs.append(text)
+            self._capture = None
+            self._buf = []
+
+    def handle_data(self, data):
+        if self._in_ld:
+            self._ld_buf.append(data)
+        elif self._capture is not None and self._skip_depth == 0:
+            self._buf.append(data)
 
 
-def fetch_official_page(url):
-    """Follow the redirect to the official page; return (final_url, summary, image)."""
+def ld_article_body(blocks):
+    """Return articleBody/description from JSON-LD blocks, if present."""
+    def walk(node):
+        if isinstance(node, dict):
+            for key in ("articleBody", "description"):
+                val = node.get(key)
+                if isinstance(val, str) and len(val) > 120:
+                    return val
+            for val in node.values():
+                found = walk(val)
+                if found:
+                    return found
+        elif isinstance(node, list):
+            for item in node:
+                found = walk(item)
+                if found:
+                    return found
+        return ""
+    for block in blocks:
+        try:
+            found = walk(json.loads(block))
+        except Exception:
+            continue
+        if found:
+            return clean_text(found, 2400)
+    return ""
+
+
+def build_body(paragraphs, title):
+    """Pick the real article paragraphs, dropping menus and boilerplate."""
+    title_key = re.sub(r"\W+", "", (title or "").lower())
+    picked, seen, total = [], set(), 0
+    for para in paragraphs:
+        low = para.lower()
+        if len(para) < 40:
+            continue
+        if re.sub(r"\W+", "", low) == title_key:
+            continue
+        if any(word in low for word in BOILERPLATE):
+            continue
+        key = re.sub(r"\W+", "", low)[:120]
+        if key in seen:
+            continue
+        seen.add(key)
+        picked.append(para)
+        total += len(para)
+        if len(picked) >= 6 or total >= 2400:
+            break
+    return "\n\n".join(picked)[:2400].strip()
+
+
+def fetch_official_page(url, title=""):
+    """Open the official page; return (final_url, summary, body, image)."""
     try:
         resp = requests.get(url, headers=HEADERS, timeout=20, allow_redirects=True)
         final_url = resp.url
-        parser = MetaParser()
-        parser.feed(resp.text[:400000])
-        summary = clean_text(parser.meta.get("og:description") or parser.meta.get("description") or "")
+        parser = PageParser()
+        parser.feed(resp.text[:800000])
+        body = build_body(parser.paragraphs, title) or ld_article_body(parser.ld_json)
+        summary = clean_text(parser.meta.get("og:description")
+                             or parser.meta.get("description") or "", 400)
+        if len(summary) < 60 or summary.lower() == (title or "").lower():
+            summary = clean_text(body.split("\n\n")[0] if body else summary, 400)
         image = parser.meta.get("og:image") or parser.meta.get("twitter:image") or ""
-        if image.startswith("//"):
-            image = "https:" + image
-        return final_url, summary, image
+        if image:
+            image = urljoin(final_url, image)
+        return final_url, summary, body, image
     except Exception as exc:
         print(f"  page fetch failed: {exc}", file=sys.stderr)
-        return url, "", ""
+        return url, "", "", ""
 
 
 def fetch_feed(query):
@@ -154,8 +270,36 @@ def load_existing():
     return []
 
 
+def is_weak(story):
+    title = (story.get("titleEn") or "").strip()
+    summary = (story.get("summaryEn") or "").strip()
+    return (not story.get("bodyEn")) or len(summary) < 60 or summary.lower() == title.lower()
+
+
+def refresh_existing(existing, limit=30):
+    """Backfill body text/image for stories saved before body extraction."""
+    weak = [s for s in existing if is_weak(s) and s.get("sourceUrl")]
+    weak.sort(key=lambda s: s.get("publishedDate", ""), reverse=True)
+    for story in weak[:limit]:
+        print(f"  refreshing {story.get('titleEn', '')[:60]}")
+        _, summary, body, image = fetch_official_page(
+            story["sourceUrl"], story.get("titleEn", ""))
+        if body:
+            story["bodyEn"] = body
+            story["bodyAr"] = translate_ar(body)
+        if summary and len(summary) >= 60:
+            story["summaryEn"] = summary
+            story["summaryAr"] = translate_ar(summary)
+        if image and not story.get("imageUrl"):
+            story["imageUrl"] = image
+        story["category"] = classify(
+            (story.get("titleEn") or "") + " " + (story.get("summaryEn") or "")
+            + " " + (story.get("bodyEn") or "")[:500])
+
+
 def main():
     existing = load_existing()
+    refresh_existing(existing)
     seen_urls = {s.get("sourceUrl", "") for s in existing}
     seen_titles = {re.sub(r"\W+", "", (s.get("titleEn") or "").lower()) for s in existing}
     cutoff = datetime.now(timezone.utc) - timedelta(days=MAX_AGE_DAYS)
@@ -177,7 +321,7 @@ def main():
             title_key = re.sub(r"\W+", "", item["title"].lower())
             if title_key in seen_titles:
                 continue
-            final_url, summary, image = fetch_official_page(item["link"])
+            final_url, summary, body, image = fetch_official_page(item["link"], item["title"])
             if final_url in seen_urls:
                 continue
             story_id = slug + "-" + hashlib.sha1(final_url.encode()).hexdigest()[:12]
@@ -185,11 +329,13 @@ def main():
             story = {
                 "id": story_id,
                 "gameSlug": slug,
-                "category": classify(item["title"] + " " + summary_en),
+                "category": classify(item["title"] + " " + summary_en + " " + body[:500]),
                 "titleEn": item["title"],
                 "titleAr": translate_ar(item["title"]),
                 "summaryEn": summary_en,
                 "summaryAr": translate_ar(summary_en),
+                "bodyEn": body,
+                "bodyAr": translate_ar(body) if body else "",
                 "publishedDate": item["published"].date().isoformat(),
                 "sourceName": source_name,
                 "sourceUrl": final_url,
