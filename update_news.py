@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-# Daily official game-news fetcher for Game News / اخبار الالعاب.
-# Finds headlines on each game's official domain via Google News RSS,
-# decodes the Google News redirect to the real official URL, opens that
-# page for its article text and cover image, translates to Arabic, and
-# merges everything into news.json without duplicates.
+"""Daily official game-news fetcher for Game News / أخبار الألعاب.
+
+Finds headlines on each game's official domain, opens the real article
+(decoding Google News links), extracts summary/body/cover image, falls
+back to Bing News and finally to the local game cover in images/, so no
+story is ever saved without a picture. Translates to Arabic and merges
+into news.json without duplicates.
+"""
 import base64
 import hashlib
 import html
@@ -20,12 +23,17 @@ from urllib.parse import quote_plus, urljoin, urlparse
 import requests
 
 try:
-    from deep_translator import GoogleTranslator
+    from deep_translator import GoogleTranslator, MyMemoryTranslator
 except Exception:
     GoogleTranslator = None
+    MyMemoryTranslator = None
 
-HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-           "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"}
+HEADERS = {
+    "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                   "AppleWebKit/537.36 (KHTML, like Gecko) "
+                   "Chrome/124.0 Safari/537.36"),
+    "Accept-Language": "en-US,en;q=0.9",
+}
 NEWS_FILE = Path(__file__).with_name("news.json")
 MAX_NEW_PER_GAME = 5
 MAX_KEEP_PER_GAME = 12
@@ -43,23 +51,41 @@ GAMES = [
     ("league-of-legends", "site:leagueoflegends.com", "League of Legends"),
     ("call-of-duty-mobile", 'site:callofduty.com "Call of Duty: Mobile"', "Call of Duty"),
     ("ea-sports-fc-27", 'site:ea.com "EA SPORTS FC"', "EA SPORTS"),
-    ("counter-strike-2", 'site:counter-strike.net OR site:store.steampowered.com/news/app/730', "Counter-Strike 2"),
+    ("counter-strike-2", 'site:counter-strike.net OR site:store.steampowered.com "Counter-Strike 2"', "Counter-Strike 2"),
     ("genshin-impact", "site:genshin.hoyoverse.com", "Genshin Impact"),
     ("mobile-legends", "site:mobilelegends.com", "Mobile Legends"),
     ("brawl-stars", 'site:supercell.com "Brawl Stars"', "Supercell"),
     ("clash-royale", 'site:supercell.com "Clash Royale"', "Supercell"),
 ]
-
-# Shared-domain games: the title or URL must actually name the game,
-# so e.g. an Overwatch Steam page never lands under Counter-Strike 2.
-STRICT_KEYWORDS = {
-    "brawl-stars": ["brawl"],
-    "clash-royale": ["royale"],
-    "counter-strike-2": ["counter-strike", "counter strike", "cs2", "app/730"],
-    "ea-sports-fc-27": ["ea sports fc", "ea-sports-fc", "sports-fc",
-                        "fc 27", "fc27", "/fc-27", "/fc/"],
+GAME_TITLES = {
+    "pubg-mobile": "PUBG Mobile", "free-fire": "Free Fire",
+    "fortnite": "Fortnite", "valorant": "VALORANT",
+    "minecraft": "Minecraft", "roblox": "Roblox",
+    "league-of-legends": "League of Legends",
+    "call-of-duty-mobile": "Call of Duty Mobile",
+    "ea-sports-fc-27": "EA Sports FC 27",
+    "counter-strike-2": "Counter-Strike 2",
+    "genshin-impact": "Genshin Impact",
+    "mobile-legends": "Mobile Legends",
+    "brawl-stars": "Brawl Stars", "clash-royale": "Clash Royale",
 }
-
+# Words that prove a story really belongs to the game.
+GAME_KEYWORDS = {
+    "pubg-mobile": ["pubg"],
+    "free-fire": ["free fire", "freefire"],
+    "fortnite": ["fortnite"],
+    "valorant": ["valorant"],
+    "minecraft": ["minecraft"],
+    "roblox": ["roblox"],
+    "league-of-legends": ["league of legends"],
+    "call-of-duty-mobile": ["call of duty: mobile", "call of duty mobile", "codm", "cod mobile"],
+    "ea-sports-fc-27": ["ea sports fc", "fc 27", "fc 26", "fc mobile", "fifa"],
+    "counter-strike-2": ["counter-strike", "counter strike", "cs2"],
+    "genshin-impact": ["genshin"],
+    "mobile-legends": ["mobile legends", "mlbb"],
+    "brawl-stars": ["brawl stars", "brawler"],
+    "clash-royale": ["clash royale"],
+}
 CATEGORY_RULES = [
     ("tournament", ["tournament", "esports", "championship", "world cup", "league play", "vct", "msc", "m-series"]),
     ("map", ["new map", "map update", "battleground", "arena"]),
@@ -67,67 +93,25 @@ CATEGORY_RULES = [
     ("event", ["event", "festival", "celebration", "collaboration", "crossover", "limited-time", "limited time"]),
     ("coming-soon", ["coming soon", "announcing", "announced", "reveal", "teaser", "pre-register", "pre-order"]),
 ]
-
-GOOGLE_BOILERPLATE = "aggregated from sources all over the world by google news"
-
-# Anti-bot interstitial pages (Riot/Weirdloop, Cloudflare, ...) must never
-# be saved as article text.
-JUNK_MARKERS = [
-    "browser check", "fight bots", "automated tools", "weirdgloop",
-    "if you get stuck on this screen", "checking your browser",
-    "verify you are human", "are you a robot",
-    "enable javascript and cookies", "just a moment...",
-    "attention required", "access denied", "403 forbidden",
-    "unusual traffic", "complete the captcha",
-    "please verify you are not a robot", "bot detection",
+JUNK_PHRASES = [
+    "comprehensive up-to-date news coverage", "aggregated from sources all over the world",
+    "google news", "enable javascript", "please enable cookies",
+    "we use cookies", "cookie policy", "accept all cookies",
+    "subscribe to our newsletter", "sign up for our newsletter",
+    "all rights reserved", "privacy policy", "terms of service",
 ]
-
-
-def contains_junk(text):
-    low = (text or "").lower()
-    return GOOGLE_BOILERPLATE in low or any(m in low for m in JUNK_MARKERS)
-
-
-GAME_TITLES = {
-    "pubg-mobile": "PUBG Mobile", "free-fire": "Free Fire",
-    "fortnite": "Fortnite", "valorant": "VALORANT",
-    "minecraft": "Minecraft", "roblox": "Roblox",
-    "league-of-legends": "League of Legends",
-    "call-of-duty-mobile": "Call of Duty Mobile",
-    "ea-sports-fc-27": "EA SPORTS FC 27",
-    "counter-strike-2": "Counter-Strike 2",
-    "genshin-impact": "Genshin Impact",
-    "mobile-legends": "Mobile Legends",
-    "brawl-stars": "Brawl Stars", "clash-royale": "Clash Royale",
-}
-
-# Official pages that are not news and must never become stories.
-NON_NEWS = [
-    "cookies policy", "cookie policy", "privacy policy", "privacy notice",
-    "terms of service", "terms of use", "security center",
-    "official website", "creator hub", "homepage", "home page",
-    "support center", "help center", "careers", "log in", "sign up",
-    "download center", "account center", "parental controls",
+NON_NEWS_PATTERNS = [
+    "cookies policy", "cookie policy", "privacy policy", "terms of service",
+    "terms and conditions", "security center", "official website",
+    "help center", "support center", "sign in", "log in", "login",
+    "create account", "careers", "about us", "contact us",
+    "community forum", "answers.ea.com", "/forums/", "/forum/",
+    "match history", "download page",
 ]
-
-
-def is_non_news(title, url=""):
-    haystack = ((title or "") + " " + (url or "")).lower()
-    return any(word in haystack for word in NON_NEWS)
-
-
-def bad_image(url):
-    # Missing image, or a Google News logo saved as if it were game art.
-    low = (url or "").lower()
-    return (not low or "news.google" in low or "gstatic" in low
-            or "googleusercontent" in low or "google-news" in low
-            or "googlenews" in low or contains_junk(low))
 
 
 def classify(text, url=""):
-    if "/agents/" in url or "/champion" in url:
-        return "character"
-    low = text.lower()
+    low = (text + " " + url).lower()
     for cat, words in CATEGORY_RULES:
         if any(w in low for w in words):
             return cat
@@ -138,322 +122,280 @@ def clean_text(raw, limit=600):
     text = re.sub(r"<[^>]+>", " ", raw or "")
     text = html.unescape(text)
     text = re.sub(r"\s+", " ", text).strip()
-    return text[:limit].strip()
+    return text[:limit].strip() if limit else text
 
 
+def contains_junk(text):
+    low = (text or "").lower()
+    return any(p in low for p in JUNK_PHRASES)
+
+
+def is_non_news(title, url=""):
+    hay = ((title or "") + " " + (url or "")).lower()
+    if any(p in hay for p in NON_NEWS_PATTERNS):
+        return True
+    if re.search(r"/(download|support|help|login|signin|store|shop)(/|$|\?)", hay):
+        return True
+    return False
+
+
+def passes_strict(slug, title, url="", body=""):
+    hay = (title + " " + url + " " + (body or "")[:1500]).lower()
+    own = GAME_KEYWORDS.get(slug, [])
+    if any(k in hay for k in own):
+        return True
+    # Official-domain pages whose title is just e.g. "Summit" still count,
+    # unless the title clearly names a different game.
+    title_low = (title or "").lower()
+    for other, words in GAME_KEYWORDS.items():
+        if other != slug and any(w in title_low for w in words):
+            return False
+    domain = urlparse(url or "").netloc.lower()
+    token = slug.split("-")[0]
+    return token in domain or slug.replace("-", "") in domain.replace("-", "")
+
+
+def bad_image(url):
+    """True when the image is missing, a logo/icon, or our local placeholder
+    (placeholder counts as bad here so we keep retrying for a real image)."""
+    if not url:
+        return True
+    low = url.lower()
+    if low.startswith("images/") or low.startswith("data:"):
+        return True
+    bad = ["news.google", "gstatic", "googleusercontent", "google-news",
+           "googlenews", "logo", "icon", "avatar", "sprite", "placeholder",
+           "favicon", ".svg"]
+    return any(b in low for b in bad)
+
+
+def local_cover(slug):
+    return f"images/{slug}.jpg"
+
+
+# ---------------------------------------------------------------- translation
 _TRANSLATE_CACHE = {}
-_EDGE_TOKEN = ""
 
 
 def _mostly_arabic(text):
-    arabic = len(re.findall(r"[\u0600-\u06FF]", text or ""))
-    latin = len(re.findall(r"[A-Za-z]", text or ""))
-    return arabic > latin
-
-
-def _translate_google(text):
-    if GoogleTranslator is None:
-        raise RuntimeError("deep_translator not installed")
-    return GoogleTranslator(source="auto", target="ar").translate(text[:4500])
-
-
-def _translate_edge(text):
-    # Microsoft Edge translator endpoint, used when Google blocks the runner.
-    global _EDGE_TOKEN
-    if not _EDGE_TOKEN:
-        _EDGE_TOKEN = requests.get(
-            "https://edge.microsoft.com/translate/auth",
-            headers=HEADERS, timeout=15).text.strip()
-    resp = requests.post(
-        "https://api-edge.cognitive.microsofttranslator.com/translate"
-        "?api-version=3.0&to=ar",
-        headers=dict(HEADERS, Authorization="Bearer " + _EDGE_TOKEN,
-                     **{"Content-Type": "application/json"}),
-        json=[{"Text": text[:4000]}], timeout=20)
-    resp.raise_for_status()
-    return resp.json()[0]["translations"][0]["text"]
-
-
-def _translate_mymemory(text):
-    out, chunk = [], ""
-    for sentence in re.split(r"(?<=[.!?])\s+", text):
-        if len(chunk) + len(sentence) > 450 and chunk:
-            out.append(chunk)
-            chunk = sentence
-        else:
-            chunk = (chunk + " " + sentence).strip()
-    if chunk:
-        out.append(chunk)
-    pieces = []
-    for piece in out:
-        resp = requests.get(
-            "https://api.mymemory.translated.net/get",
-            params={"q": piece, "langpair": "en|ar"},
-            headers=HEADERS, timeout=20)
-        resp.raise_for_status()
-        translated = resp.json()["responseData"]["translatedText"]
-        if "MYMEMORY WARNING" in translated.upper():
-            raise RuntimeError("mymemory quota")
-        pieces.append(translated)
-    return " ".join(pieces)
+    letters = [c for c in text if c.isalpha()]
+    if not letters:
+        return False
+    arabic = sum(1 for c in letters if "\u0600" <= c <= "\u06ff")
+    return arabic / len(letters) > 0.5
 
 
 def _translate_chunk(text):
-    if text in _TRANSLATE_CACHE:
-        return _TRANSLATE_CACHE[text]
-    result = text
-    if re.search(r"[A-Za-z]{3,}", text):
-        for fn in (_translate_google, _translate_edge, _translate_mymemory):
-            try:
-                out = (fn(text) or "").strip()
-            except Exception as exc:
-                print(f"  translate via {fn.__name__} failed: {exc}",
-                      file=sys.stderr)
-                continue
-            if out and out.lower() != text.strip().lower():
-                result = out
-                break
-    _TRANSLATE_CACHE[text] = result
-    return result
+    if GoogleTranslator is not None:
+        try:
+            out = GoogleTranslator(source="auto", target="ar").translate(text)
+            if out and out.strip() != text.strip():
+                return out
+        except Exception as exc:
+            print(f"  google translate failed: {exc}", file=sys.stderr)
+    if MyMemoryTranslator is not None:
+        try:
+            out = MyMemoryTranslator(source="en-GB", target="ar-SA").translate(text)
+            if out and out.strip() != text.strip():
+                return out
+        except Exception as exc:
+            print(f"  mymemory translate failed: {exc}", file=sys.stderr)
+    return text
 
 
 def translate_ar(text):
     if not text or _mostly_arabic(text):
         return text
-    out = []
+    if text in _TRANSLATE_CACHE:
+        return _TRANSLATE_CACHE[text]
+    parts = []
     for para in text.split("\n\n"):
         para = para.strip()
         if not para:
             continue
-        chunks, chunk = [], ""
+        chunks, current = [], ""
         for sentence in re.split(r"(?<=[.!?])\s+", para):
-            if len(chunk) + len(sentence) > 1500 and chunk:
-                chunks.append(chunk)
-                chunk = sentence
+            if len(current) + len(sentence) > 900 and current:
+                chunks.append(current)
+                current = sentence
             else:
-                chunk = (chunk + " " + sentence).strip()
-        if chunk:
-            chunks.append(chunk)
-        out.append(" ".join(_translate_chunk(c) for c in chunks))
-    return "\n\n".join(out) or text
+                current = (current + " " + sentence).strip()
+        if current:
+            chunks.append(current)
+        parts.append(" ".join(_translate_chunk(c) for c in chunks))
+    out = "\n\n".join(parts) or text
+    _TRANSLATE_CACHE[text] = out
+    return out
 
 
-BOILERPLATE = [
-    "cookie", "privacy policy", "terms of service", "terms of use",
-    "all rights reserved", "copyright", "subscribe", "newsletter",
-    "follow us", "sign up", "log in", "download now", "play for free",
-    "official site", "careers", "google news", "aggregated from sources",
-] + JUNK_MARKERS
-SKIP_TAGS = {"script", "style", "nav", "header", "footer", "aside",
-             "form", "button", "svg", "noscript", "select", "textarea"}
-TEXT_TAGS = {"p", "li", "h2", "h3"}
-
-
+# ---------------------------------------------------------------- page parsing
 class PageParser(HTMLParser):
-    # Collect meta tags plus the visible article paragraphs of a page.
+    SKIP = {"script", "style", "nav", "header", "footer", "aside", "form",
+            "noscript", "svg", "button", "select"}
+    TEXT_TAGS = {"p", "h2", "h3", "li"}
+
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.meta = {}
-        self.paragraphs = []
         self.images = []
+        self.paragraphs = []
         self.ld_json = []
-        self._skip_depth = 0
-        self._capture = None
-        self._buf = []
+        self._stack = []
+        self._buf = None
         self._in_ld = False
         self._ld_buf = []
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        self._stack.append(tag)
         if tag == "meta":
             key = a.get("property") or a.get("name") or ""
-            if key in ("og:description", "description", "og:image",
-                       "og:image:url", "twitter:image", "twitter:image:src",
-                       "og:title") and a.get("content"):
+            if a.get("content"):
                 self.meta.setdefault(key, a["content"])
-            return
-        if tag == "img" and self._skip_depth == 0:
-            src = (a.get("src") or a.get("data-src")
-                   or a.get("data-original") or "")
-            if not src and a.get("srcset"):
-                src = a["srcset"].split(",")[-1].strip().split(" ")[0]
-            if src and not src.startswith("data:"):
-                self.images.append(src)
-            return
-        if tag == "script" and a.get("type") == "application/ld+json":
+        elif tag == "script" and "ld+json" in (a.get("type") or ""):
             self._in_ld = True
             self._ld_buf = []
-            return
-        if tag in SKIP_TAGS:
-            self._skip_depth += 1
-            return
-        if self._skip_depth == 0 and tag in TEXT_TAGS and self._capture is None:
-            self._capture = tag
-            self._buf = []
-
-    def handle_endtag(self, tag):
-        if tag == "script" and self._in_ld:
-            self._in_ld = False
-            self.ld_json.append("".join(self._ld_buf))
-            return
-        if tag in SKIP_TAGS and self._skip_depth > 0:
-            self._skip_depth -= 1
-            return
-        if self._capture == tag:
-            text = clean_text(" ".join(self._buf), 1200)
-            if text:
-                self.paragraphs.append(text)
-            self._capture = None
+        elif tag == "img" and not any(t in self.SKIP for t in self._stack[:-1]):
+            src = (a.get("src") or a.get("data-src") or a.get("data-lazy-src")
+                   or (a.get("srcset") or "").split(",")[0].strip().split(" ")[0])
+            if src:
+                self.images.append(src)
+        elif tag in self.TEXT_TAGS and not any(t in self.SKIP for t in self._stack[:-1]):
             self._buf = []
 
     def handle_data(self, data):
         if self._in_ld:
             self._ld_buf.append(data)
-        elif self._capture is not None and self._skip_depth == 0:
+        elif self._buf is not None:
             self._buf.append(data)
 
+    def handle_endtag(self, tag):
+        if tag == "script" and self._in_ld:
+            self._in_ld = False
+            self.ld_json.append("".join(self._ld_buf))
+        if tag in self.TEXT_TAGS and self._buf is not None:
+            text = clean_text(" ".join(self._buf), 0)
+            if len(text) >= 40 and not contains_junk(text):
+                self.paragraphs.append(text)
+            self._buf = None
+        if tag in self._stack:
+            while self._stack and self._stack[-1] != tag:
+                self._stack.pop()
+            if self._stack:
+                self._stack.pop()
 
-def ld_article_body(blocks):
+
+def _ld_fields(parser):
+    summary, body, image = "", "", ""
+
     def walk(node):
+        nonlocal summary, body, image
         if isinstance(node, dict):
-            for key in ("articleBody", "description"):
-                val = node.get(key)
-                if isinstance(val, str) and len(val) > 120:
-                    return val
-            for val in node.values():
-                found = walk(val)
-                if found:
-                    return found
+            if not summary and isinstance(node.get("description"), str):
+                summary = clean_text(node["description"], 400)
+            if not body and isinstance(node.get("articleBody"), str):
+                body = clean_text(node["articleBody"], 6000)
+            img = node.get("image")
+            if not image and img:
+                if isinstance(img, str):
+                    image = img
+                elif isinstance(img, list) and img:
+                    image = img[0].get("url", "") if isinstance(img[0], dict) else str(img[0])
+                elif isinstance(img, dict):
+                    image = img.get("url", "")
+            for value in node.values():
+                walk(value)
         elif isinstance(node, list):
-            for item in node:
-                found = walk(item)
-                if found:
-                    return found
-        return ""
-    for block in blocks:
+            for value in node:
+                walk(value)
+
+    for raw in parser.ld_json:
         try:
-            found = walk(json.loads(block))
+            walk(json.loads(raw))
         except Exception:
             continue
-        if found:
-            return clean_text(found, 2400)
-    return ""
+    return summary, body, image
 
 
-def build_body(paragraphs, title):
-    title_key = re.sub(r"\W+", "", (title or "").lower())
-    picked, seen, total = [], set(), 0
-    for para in paragraphs:
-        low = para.lower()
-        if len(para) < 40:
-            continue
-        if re.sub(r"\W+", "", low) == title_key:
-            continue
-        if any(word in low for word in BOILERPLATE):
-            continue
-        key = re.sub(r"\W+", "", low)[:120]
-        if key in seen:
-            continue
-        seen.add(key)
-        picked.append(para)
-        total += len(para)
-        if len(picked) >= 6 or total >= 2400:
-            break
-    return "\n\n".join(picked)[:2400].strip()
-
-
-def decode_google_news_url(url):
-    # Google News RSS links are encoded redirects, not the real article.
-    # Decode them to the official URL (old base64 format, then the
-    # current batchexecute format).
-    if "news.google.com" not in url:
-        return url
-    segment = url.split("?")[0].rstrip("/").split("/")[-1]
-    try:
-        raw = base64.urlsafe_b64decode(segment + "=" * (-len(segment) % 4))
-        text = raw.decode("latin1", "ignore")
-        match = re.search(r"https?://[^\s\x00-\x1f\x80-\xff\"'<>]+", text)
-        if match and "google.com" not in match.group(0):
-            return match.group(0).rstrip(".,)")
-    except Exception:
-        pass
-    try:
-        session = requests.Session()
-        resp = session.get(url, headers=HEADERS, timeout=20)
-        sg = re.search(r'data-n-a-sg="([^"]+)"', resp.text)
-        ts = re.search(r'data-n-a-ts="(\d+)"', resp.text)
-        if sg and ts:
-            inner = ('["garturlreq",[["X","X",["X","X"],null,null,1,1,'
-                     '"US:en",null,1,null,null,null,null,null,0,1],"X","X",1,'
-                     '[1,1,1],1,1,null,0,0,null,0],"%s",%s,"%s"]'
-                     % (segment, ts.group(1), sg.group(1)))
-            payload = [[["Fbv4je", inner, None, "generic"]]]
-            headers = dict(HEADERS)
-            headers["Content-Type"] = "application/x-www-form-urlencoded;charset=UTF-8"
-            resp = session.post(
-                "https://news.google.com/_/DotsSplashUi/data/batchexecute",
-                headers=headers, data={"f.req": json.dumps(payload)}, timeout=20)
-            for part in resp.text.split("\n\n"):
-                try:
-                    data = json.loads(part)
-                    decoded = json.loads(data[0][2])[1]
-                except Exception:
-                    continue
-                if isinstance(decoded, str) and decoded.startswith("http"):
-                    return decoded
-    except Exception as exc:
-        print(f"  google news decode failed: {exc}", file=sys.stderr)
-    return url
-
-
-def pick_article_image(candidates, base_url):
-    # First plausible article image, skipping logos/icons/avatars.
-    skip = ("logo", "icon", "sprite", "avatar", "placeholder", "favicon",
-            "badge", "emoji", "button", "arrow", "spinner", "1x1")
-    for candidate in candidates:
-        url = urljoin(base_url, candidate or "")
-        low = url.lower()
-        if bad_image(url) or any(word in low for word in skip):
-            continue
-        if (".jpg" in low or ".jpeg" in low or ".png" in low
-                or ".webp" in low or "cmsassets" in low or "cdn" in low
-                or "images" in low or "media" in low):
+def pick_article_image(images, base_url):
+    for src in images:
+        url = urljoin(base_url, src)
+        if not bad_image(url) and re.search(r"\.(jpe?g|png|webp)(\?|$)", url.lower()):
             return url
     return ""
 
 
-def fetch_official_page(url, title=""):
-    # Return (final_url, summary, body, image) from the official page.
-    real_url = decode_google_news_url(url)
-    if "news.google.com" in real_url:
-        return url, "", "", ""
+# ---------------------------------------------------------------- google decode
+def decode_google_news_url(url):
+    if "news.google.com" not in url:
+        return url
+    match = re.search(r"/(?:articles|read)/([^?/]+)", url)
+    if not match:
+        return url
+    article_id = match.group(1)
+    # Old-style ids embed the real URL in base64.
     try:
-        resp = requests.get(real_url, headers=HEADERS, timeout=20, allow_redirects=True)
+        decoded = base64.urlsafe_b64decode(article_id + "=" * (-len(article_id) % 4))
+        found = re.search(rb"https?://[^\s\"'<>]+", decoded)
+        if found and b"news.google" not in found.group(0):
+            return found.group(0).decode("utf-8", "ignore")
+    except Exception:
+        pass
+    # New-style ids need Google's batchexecute endpoint.
+    try:
+        page = requests.get(f"https://news.google.com/rss/articles/{article_id}?oc=5",
+                            headers=HEADERS, timeout=20)
+        sig = re.search(r'data-n-a-sg="([^"]+)"', page.text)
+        ts = re.search(r'data-n-a-ts="([^"]+)"', page.text)
+        if not sig or not ts:
+            return url
+        inner = ('["garturlreq",[["X","X",["X","X"],null,null,1,1,"US:en",null,1,'
+                 'null,null,null,null,null,0,1],"X","X",1,[1,1,1],1,1,null,0,0,null,0],'
+                 f'"{article_id}",{ts.group(1)},"{sig.group(1)}"]')
+        payload = {"f.req": json.dumps([[["Fbv4je", inner, None, "generic"]]])}
+        resp = requests.post("https://news.google.com/_/DotsSplashUi/data/batchexecute",
+                             headers={**HEADERS, "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
+                             data=payload, timeout=20)
+        for line in resp.text.splitlines():
+            if "garturlres" in line or "http" in line:
+                found = re.findall(r"https?://[^\"\\ ]+", line)
+                for candidate in found:
+                    if "news.google" not in candidate and "google.com" not in candidate:
+                        return candidate
+    except Exception as exc:
+        print(f"  google decode failed: {exc}", file=sys.stderr)
+    return url
+
+
+def fetch_official_page(url, title=""):
+    """Return (final_url, summary, body, image) from the real article page."""
+    real_url = decode_google_news_url(url)
+    try:
+        resp = requests.get(real_url, headers=HEADERS, timeout=25, allow_redirects=True)
         final_url = resp.url
         if "news.google.com" in final_url:
-            return url, "", "", ""
-        if resp.status_code >= 400:
-            print(f"  page blocked ({resp.status_code}): {final_url}",
-                  file=sys.stderr)
-            return final_url, "", "", ""
+            return real_url, "", "", ""
         parser = PageParser()
-        parser.feed(resp.text[:800000])
-        if contains_junk(" ".join(parser.paragraphs[:6])):
-            print(f"  anti-bot page, ignoring text: {final_url}",
-                  file=sys.stderr)
-            return final_url, "", "", ""
-        body = build_body(parser.paragraphs, title) or ld_article_body(parser.ld_json)
+        parser.feed(resp.text[:600000])
+        ld_summary, ld_body, ld_image = _ld_fields(parser)
+        seen, paragraphs = set(), []
+        for para in parser.paragraphs:
+            key = para[:80].lower()
+            if key not in seen:
+                seen.add(key)
+                paragraphs.append(para)
+        body = ld_body or "\n\n".join(paragraphs)[:6000]
         if contains_junk(body):
-            body = ""
+            body = "\n\n".join(p for p in paragraphs if not contains_junk(p))[:6000]
         summary = clean_text(parser.meta.get("og:description")
-                             or parser.meta.get("description") or "", 400)
+                             or parser.meta.get("description") or ld_summary, 400)
         if contains_junk(summary):
             summary = ""
         if len(summary) < 60 or summary.lower() == (title or "").lower():
             summary = clean_text(body.split("\n\n")[0] if body else summary, 400)
         image = (parser.meta.get("og:image") or parser.meta.get("og:image:url")
                  or parser.meta.get("twitter:image")
-                 or parser.meta.get("twitter:image:src") or "")
+                 or parser.meta.get("twitter:image:src") or ld_image or "")
         if image:
             image = urljoin(final_url, image)
         if bad_image(image):
@@ -464,37 +406,46 @@ def fetch_official_page(url, title=""):
         return real_url, "", "", ""
 
 
-def fetch_bing_snippet(title, page_url):
-    # When the official page blocks the fetcher (Riot does), Bing News
-    # still indexes its real description snippet and thumbnail.
-    domain = urlparse(page_url or "").netloc.replace("www.", "")
-    if not title or not domain:
-        return "", ""
-    query = f'site:{domain} "{title}"'
+# ---------------------------------------------------------------- bing fallback
+def _bing_items(query):
     rss = ("https://www.bing.com/news/search?q=" + quote_plus(query)
            + "&format=rss&setlang=en-US")
-    title_words = set(re.findall(r"[a-z0-9]+", title.lower()))
-    try:
-        resp = requests.get(rss, headers=HEADERS, timeout=25)
-        resp.raise_for_status()
-        root = ET.fromstring(resp.content)
-        for item in root.iter("item"):
-            link = (item.findtext("link") or "").strip()
-            desc = clean_text(item.findtext("description") or "", 400)
-            if len(desc) < 60 or contains_junk(desc):
-                continue
-            item_title = clean_text(item.findtext("title") or "", 300)
-            overlap = len(title_words & set(
-                re.findall(r"[a-z0-9]+", (item_title + " " + desc).lower())))
-            if domain not in link and overlap < max(1, len(title_words) // 2):
-                continue
-            image = (item.findtext("{https://www.bing.com/news/search}Image")
-                     or item.findtext("Image") or "").strip()
-            if contains_junk(image):
-                image = ""
-            return desc, image
-    except Exception as exc:
-        print(f"  bing snippet failed: {exc}", file=sys.stderr)
+    resp = requests.get(rss, headers=HEADERS, timeout=25)
+    resp.raise_for_status()
+    root = ET.fromstring(resp.content)
+    items = []
+    for item in root.iter("item"):
+        image = (item.findtext("{https://www.bing.com/news/search}Image")
+                 or item.findtext("Image") or "").strip()
+        items.append({
+            "title": clean_text(item.findtext("title") or "", 300),
+            "link": (item.findtext("link") or "").strip(),
+            "description": clean_text(item.findtext("description") or "", 400),
+            "image": image,
+        })
+    return items
+
+
+def fetch_bing_snippet(title, url):
+    domain = urlparse(url or "").netloc.replace("www.", "")
+    queries = [f'"{title}" site:{domain}'] if domain else []
+    queries.append(f'"{title}"')
+    title_words = {w for w in re.findall(r"[a-z0-9]+", title.lower()) if len(w) > 3}
+    for query in queries:
+        try:
+            for item in _bing_items(query):
+                item_words = set(re.findall(r"[a-z0-9]+", item["title"].lower()))
+                overlap = len(title_words & item_words)
+                if title_words and overlap < max(2, len(title_words) // 3):
+                    continue
+                snippet = item["description"]
+                if contains_junk(snippet):
+                    snippet = ""
+                image = item["image"] if not bad_image(item["image"]) else ""
+                if snippet or image:
+                    return snippet, image
+        except Exception as exc:
+            print(f"  bing snippet failed: {exc}", file=sys.stderr)
     return "", ""
 
 
@@ -502,34 +453,29 @@ _GAME_IMAGE_CACHE = {}
 
 
 def fetch_game_image(slug):
-    # Last resort so no card is left blank: a current news thumbnail
-    # for the same game from Bing News.
+    """Current news thumbnail for the game, else the local cover.
+    Never returns empty: every card must show a picture."""
     if slug in _GAME_IMAGE_CACHE:
         return _GAME_IMAGE_CACHE[slug]
     title = GAME_TITLES.get(slug, slug)
     image = ""
     for query in (f'"{title}" update', f'"{title}" game'):
-        rss = ("https://www.bing.com/news/search?q=" + quote_plus(query)
-               + "&format=rss&setlang=en-US")
         try:
-            resp = requests.get(rss, headers=HEADERS, timeout=25)
-            resp.raise_for_status()
-            root = ET.fromstring(resp.content)
-            for item in root.iter("item"):
-                candidate = (
-                    item.findtext("{https://www.bing.com/news/search}Image")
-                    or item.findtext("Image") or "").strip()
-                if candidate and not bad_image(candidate):
-                    image = candidate
+            for item in _bing_items(query):
+                if item["image"] and not bad_image(item["image"]):
+                    image = item["image"]
                     break
         except Exception as exc:
             print(f"  game image failed: {exc}", file=sys.stderr)
         if image:
             break
+    if not image:
+        image = local_cover(slug)
     _GAME_IMAGE_CACHE[slug] = image
     return image
 
 
+# ---------------------------------------------------------------- feeds / merge
 def fetch_feed(query):
     rss = ("https://news.google.com/rss/search?q=" + quote_plus(query)
            + "&hl=en-US&gl=US&ceid=US:en")
@@ -540,16 +486,15 @@ def fetch_feed(query):
     for item in root.iter("item"):
         title = clean_text(item.findtext("title") or "", 300)
         link = (item.findtext("link") or "").strip()
-        pub = item.findtext("pubDate") or ""
         if not title or not link:
             continue
         try:
-            published = parsedate_to_datetime(pub)
+            published = parsedate_to_datetime(item.findtext("pubDate") or "")
             if published.tzinfo is None:
                 published = published.replace(tzinfo=timezone.utc)
         except Exception:
             published = datetime.now(timezone.utc)
-        if " - " in title:
+        if " - " in title:  # Google News titles end with " - Source"
             head, _, tail = title.rpartition(" - ")
             if head and len(tail) <= 45:
                 title = head.strip()
@@ -561,8 +506,7 @@ def fetch_feed(query):
 def load_existing():
     if NEWS_FILE.exists():
         try:
-            data = json.loads(NEWS_FILE.read_text(encoding="utf-8"))
-            return data.get("stories", [])
+            return json.loads(NEWS_FILE.read_text(encoding="utf-8")).get("stories", [])
         except Exception:
             return []
     return []
@@ -580,23 +524,14 @@ def is_weak(story):
             or summary.lower() == title.lower())
 
 
-def passes_strict(slug, title, url, body=""):
-    keywords = STRICT_KEYWORDS.get(slug)
-    if not keywords:
-        return True
-    haystack = (title + " " + url).lower()
-    return any(keyword in haystack for keyword in keywords)
-
-
 def refresh_existing(existing, limit=200):
-    # Backfill real body text/image for stories saved from Google News
-    # pages or before body extraction existed.
+    """Backfill body/image for stories saved before extraction existed,
+    saved from Google News pages, or saved without a picture."""
     weak = [s for s in existing if is_weak(s) and s.get("sourceUrl")]
     weak.sort(key=lambda s: s.get("publishedDate", ""), reverse=True)
     for story in weak[:limit]:
-        print(f"  refreshing {story.get('titleEn', '')[:60]}")
-        was_junk = contains_junk(
-            (story.get("summaryEn") or "") + " " + (story.get("bodyEn") or ""))
+        was_junk = contains_junk((story.get("summaryEn") or "")
+                                 + " " + (story.get("bodyEn") or ""))
         final_url, summary, body, image = fetch_official_page(
             story["sourceUrl"], story.get("titleEn", ""))
         if final_url and "news.google.com" not in final_url:
@@ -610,15 +545,15 @@ def refresh_existing(existing, limit=200):
                     summary = snippet
                 if not body:
                     body = snippet
-            if snippet_image and not image:
+            if snippet_image and bad_image(image):
                 image = snippet_image
-        if body:
+        if body and not contains_junk(body):
             story["bodyEn"] = body
             story["bodyAr"] = translate_ar(body)
         elif was_junk:
             story["bodyEn"] = ""
             story["bodyAr"] = ""
-        if summary and len(summary) >= 60:
+        if len(summary) >= 60 and not contains_junk(summary):
             story["summaryEn"] = summary
             story["summaryAr"] = translate_ar(summary)
         elif was_junk:
@@ -635,8 +570,6 @@ def refresh_existing(existing, limit=200):
 
 
 def retranslate_existing(existing, limit=200):
-    # Stories saved while translation was failing keep English text in the
-    # Arabic fields; retry those now that there are fallback translators.
     done = 0
     for story in existing:
         for en_key, ar_key in (("titleEn", "titleAr"),
@@ -659,12 +592,22 @@ def main():
     existing = [s for s in existing if passes_strict(
         s.get("gameSlug", ""), s.get("titleEn") or "",
         s.get("sourceUrl") or "", s.get("bodyEn") or "")
-        and not is_non_news(s.get("titleEn") or "",
-                            s.get("sourceUrl") or "")]
+        and not is_non_news(s.get("titleEn") or "", s.get("sourceUrl") or "")]
     refresh_existing(existing)
+    existing = [s for s in existing if passes_strict(
+        s.get("gameSlug", ""), s.get("titleEn") or "",
+        s.get("sourceUrl") or "", s.get("bodyEn") or "")
+        and not is_non_news(s.get("titleEn") or "", s.get("sourceUrl") or "")]
+    # Guarantee: no saved story is left without a picture.
+    for story in existing:
+        if not story.get("imageUrl") or (
+                bad_image(story.get("imageUrl"))
+                and not str(story.get("imageUrl")).startswith("images/")):
+            story["imageUrl"] = fetch_game_image(story.get("gameSlug", ""))
     retranslate_existing(existing)
     seen_urls = {s.get("sourceUrl", "") for s in existing}
-    seen_titles = {re.sub(r"\W+", "", (s.get("titleEn") or "").lower()) for s in existing}
+    seen_titles = {re.sub(r"\W+", "", (s.get("titleEn") or "").lower())
+                   for s in existing}
     cutoff = datetime.now(timezone.utc) - timedelta(days=MAX_AGE_DAYS)
     new_stories = []
 
@@ -679,14 +622,13 @@ def main():
         for item in items:
             if added >= MAX_NEW_PER_GAME:
                 break
-            if item["published"] < cutoff:
-                continue
-            if is_non_news(item["title"]):
+            if item["published"] < cutoff or is_non_news(item["title"]):
                 continue
             title_key = re.sub(r"\W+", "", item["title"].lower())
             if title_key in seen_titles:
                 continue
-            final_url, summary, body, image = fetch_official_page(item["link"], item["title"])
+            final_url, summary, body, image = fetch_official_page(
+                item["link"], item["title"])
             if final_url in seen_urls:
                 continue
             if not passes_strict(slug, item["title"], final_url, body):
@@ -705,12 +647,12 @@ def main():
                     image = snippet_image
             if bad_image(image):
                 image = fetch_game_image(slug)
-            story_id = slug + "-" + hashlib.sha1(final_url.encode()).hexdigest()[:12]
             summary_en = summary or item["title"]
             story = {
-                "id": story_id,
+                "id": slug + "-" + hashlib.sha1(final_url.encode()).hexdigest()[:12],
                 "gameSlug": slug,
-                "category": classify(item["title"] + " " + summary_en + " " + body[:500], final_url),
+                "category": classify(item["title"] + " " + summary_en
+                                     + " " + body[:500], final_url),
                 "titleEn": item["title"],
                 "titleAr": translate_ar(item["title"]),
                 "summaryEn": summary_en,
@@ -739,12 +681,10 @@ def main():
         if per_game[slug] <= MAX_KEEP_PER_GAME:
             kept.append(story)
     kept = kept[:MAX_TOTAL]
-
-    out = {
-        "updatedAt": datetime.now(timezone.utc).date().isoformat(),
-        "stories": kept,
-    }
-    NEWS_FILE.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    out = {"updatedAt": datetime.now(timezone.utc).date().isoformat(),
+           "stories": kept}
+    NEWS_FILE.write_text(json.dumps(out, ensure_ascii=False, indent=2),
+                         encoding="utf-8")
     print(f"Done. {len(new_stories)} new, {len(kept)} total in news.json")
 
 

@@ -12,29 +12,35 @@
 body{background:var(--bg);color:var(--text);font-family:'Cairo','Inter',system-ui,sans-serif}
 html[dir=ltr] body{font-family:'Inter','Cairo',system-ui,sans-serif}
 a{color:inherit;text-decoration:none}
-header{position:sticky;top:0;z-index:50;background:rgba(10,13,19,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header{position:fixed;top:0;left:0;right:0;z-index:50;background:linear-gradient(180deg,rgba(10,13,19,.86),rgba(10,13,19,.28));backdrop-filter:blur(10px)}
 .bar{max-width:1200px;margin:auto;padding:14px 18px;display:flex;align-items:center;gap:16px}
 .logo{font-weight:900;font-size:22px}.logo span{color:var(--accent)}
 nav{display:flex;gap:14px;margin-inline-start:auto;font-weight:700;color:var(--muted)}
 nav a:hover{color:var(--text)}
 .langbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-weight:800;cursor:pointer;font-family:inherit}
-main{max-width:1200px;margin:auto;padding:0 18px 70px}
-.hero{position:relative;margin:22px 0 34px;border-radius:26px;overflow:hidden;min-height:430px;display:flex;align-items:flex-end;background:#111}
+main{width:100%;margin:0;padding:0 0 70px}
+.wrap{max-width:1200px;margin:auto;padding:0 18px}
+.page{padding-top:96px}
+.hero{position:relative;width:100%;height:100svh;min-height:560px;margin:0;border-radius:0;overflow:hidden;display:flex;align-items:flex-end;background:#111}
 .hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.88))}
-.hero .content{position:relative;padding:34px;max-width:820px}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.08) 38%,rgba(0,0,0,.9))}
+.hero .content{position:relative;z-index:2;width:min(1200px,100%);margin:0 auto;padding:34px 18px 86px}
+.hero .content h1,.hero .content p{max-width:820px}
 .chip{display:inline-block;background:var(--accent);color:#10140a;font-weight:900;font-size:12px;padding:4px 12px;border-radius:999px;margin-bottom:12px}
 .chip.blue{background:var(--accent2)}
-.hero h1{font-size:clamp(28px,5vw,52px);line-height:1.15;font-weight:900}
-.hero p{color:#d7deee;margin-top:12px;font-size:17px;line-height:1.7}
+.hero h1{font-size:clamp(28px,5vw,52px);line-height:1.15;font-weight:900;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hero p{color:#d7deee;margin-top:12px;font-size:17px;line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .meta{color:var(--muted);font-size:13px;margin-top:14px;font-weight:700}
-.dots{position:absolute;bottom:20px;inset-inline-end:24px;display:flex;gap:8px;z-index:2}
-.dots button{width:26px;height:5px;border:0;border-radius:99px;background:#ffffff55;cursor:pointer}
+.dots{position:absolute;bottom:30px;inset-inline-end:max(24px,calc((100vw - 1200px)/2 + 18px));display:flex;gap:6px;z-index:3;flex-wrap:wrap;justify-content:flex-end;max-width:70vw}
+.dots button{width:22px;height:5px;border:0;border-radius:99px;background:#ffffff55;cursor:pointer}
 .dots button.on{background:var(--accent)}
 h2.sec{font-size:30px;font-weight:900;margin:38px 0 18px}
 h2.sec span{color:var(--accent)}
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.game{border-radius:20px;padding:22px;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;border:1px solid var(--line);transition:.2s}
+.game{border-radius:20px;padding:22px;min-height:175px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;border:1px solid var(--line);transition:.2s;background:#111}
+.game img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.game .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.86))}
+.game .gcontent{position:relative;z-index:2;display:flex;flex-direction:column}
 .game:hover{transform:translateY(-4px)}
 .game b{font-size:23px;font-weight:900;line-height:1.25}
 .game small{color:#e6ebf7;opacity:.85;font-weight:700;margin-top:6px;line-height:1.5}
@@ -62,7 +68,7 @@ h2.sec span{color:var(--accent)}
 .srcbtn{display:inline-block;margin-top:28px;background:var(--accent);color:#10140a;font-weight:900;padding:13px 26px;border-radius:14px}
 .back{color:var(--accent2);font-weight:800}
 footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;padding:28px;font-weight:700}
-@media(max-width:640px){.hero{min-height:360px}.hero .content{padding:22px}nav{display:none}.article .cover{height:240px}}
+@media(max-width:640px){.hero{height:100svh;min-height:520px}.hero .content{padding:22px 18px 92px}nav{display:none}.article .cover{height:240px}.dots{inset-inline-end:18px;bottom:24px}}
 </style>
 </head>
 <body>
@@ -75,20 +81,20 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
 <footer id="foot"></footer>
 <script>
 const GAMES=[
-{slug:'pubg-mobile',ar:'PUBG Mobile',en:'PUBG Mobile',c:['#f59e0b','#7c2d12']},
-{slug:'free-fire',ar:'Free Fire',en:'Free Fire',c:['#ef4444','#450a0a']},
-{slug:'fortnite',ar:'Fortnite',en:'Fortnite',c:['#8b5cf6','#1e1b4b']},
-{slug:'valorant',ar:'Valorant',en:'Valorant',c:['#ff4655','#111827']},
-{slug:'minecraft',ar:'Minecraft',en:'Minecraft',c:['#22c55e','#052e16']},
-{slug:'roblox',ar:'Roblox',en:'Roblox',c:['#e5e7eb','#374151']},
-{slug:'league-of-legends',ar:'League of Legends',en:'League of Legends',c:['#0ea5e9','#082f49']},
-{slug:'call-of-duty-mobile',ar:'Call of Duty Mobile',en:'Call of Duty Mobile',c:['#84cc16','#1a2e05']},
-{slug:'ea-sports-fc-27',ar:'EA Sports FC 27',en:'EA Sports FC 27',c:['#06b6d4','#083344']},
-{slug:'counter-strike-2',ar:'Counter-Strike 2',en:'Counter-Strike 2',c:['#f97316','#431407']},
-{slug:'genshin-impact',ar:'Genshin Impact',en:'Genshin Impact',c:['#38bdf8','#312e81']},
-{slug:'mobile-legends',ar:'Mobile Legends',en:'Mobile Legends: Bang Bang',c:['#6366f1','#111827']},
-{slug:'brawl-stars',ar:'Brawl Stars',en:'Brawl Stars',c:['#eab308','#713f12']},
-{slug:'clash-royale',ar:'Clash Royale',en:'Clash Royale',c:['#3b82f6','#172554']}
+{slug:'pubg-mobile',img:'images/pubg-mobile.jpg',ar:'PUBG Mobile',en:'PUBG Mobile',c:['#f59e0b','#7c2d12']},
+{slug:'free-fire',img:'images/free-fire.jpg',ar:'Free Fire',en:'Free Fire',c:['#ef4444','#450a0a']},
+{slug:'fortnite',img:'images/fortnite.jpg',ar:'Fortnite',en:'Fortnite',c:['#8b5cf6','#1e1b4b']},
+{slug:'valorant',img:'images/valorant.jpg',ar:'Valorant',en:'Valorant',c:['#ff4655','#111827']},
+{slug:'minecraft',img:'images/minecraft.jpg',ar:'Minecraft',en:'Minecraft',c:['#22c55e','#052e16']},
+{slug:'roblox',img:'images/roblox.jpg',ar:'Roblox',en:'Roblox',c:['#e5e7eb','#374151']},
+{slug:'league-of-legends',img:'images/league-of-legends.jpg',ar:'League of Legends',en:'League of Legends',c:['#0ea5e9','#082f49']},
+{slug:'call-of-duty-mobile',img:'images/call-of-duty-mobile.jpg',ar:'Call of Duty Mobile',en:'Call of Duty Mobile',c:['#84cc16','#1a2e05']},
+{slug:'ea-sports-fc-27',img:'images/ea-sports-fc-27.jpg',ar:'EA Sports FC 27',en:'EA Sports FC 27',c:['#06b6d4','#083344']},
+{slug:'counter-strike-2',img:'images/counter-strike-2.jpg',ar:'Counter-Strike 2',en:'Counter-Strike 2',c:['#f97316','#431407']},
+{slug:'genshin-impact',img:'images/genshin-impact.jpg',ar:'Genshin Impact',en:'Genshin Impact',c:['#38bdf8','#312e81']},
+{slug:'mobile-legends',img:'images/mobile-legends.jpg',ar:'Mobile Legends',en:'Mobile Legends: Bang Bang',c:['#6366f1','#111827']},
+{slug:'brawl-stars',img:'images/brawl-stars.jpg',ar:'Brawl Stars',en:'Brawl Stars',c:['#eab308','#713f12']},
+{slug:'clash-royale',img:'images/clash-royale.jpg',ar:'Clash Royale',en:'Clash Royale',c:['#3b82f6','#172554']}
 ];
 const CATS={update:['تحديث','Update'],event:['فعالية','Event'],character:['شخصية','Character'],map:['خريطة','Map'],tournament:['بطولة','Tournament'],'coming-soon':['قادم قريباً','Coming Soon']};
 const T={
@@ -103,12 +109,13 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&
 const game=slug=>GAMES.find(g=>g.slug===slug)||GAMES[0];
 const title=s=>lang==='ar'?(s.titleAr||s.titleEn):(s.titleEn||s.titleAr);
 const summary=s=>lang==='ar'?(s.summaryAr||s.summaryEn):(s.summaryEn||s.summaryAr);
- const body=s=>lang==='ar'?(s.bodyAr||s.bodyEn):(s.bodyEn||s.bodyAr);
+const body=s=>lang==='ar'?(s.bodyAr||s.bodyEn||''):(s.bodyEn||s.bodyAr||'');
+const goodImg=u=>!!u&&!/news\.google|gstatic|googleusercontent|google-news|googlenews/i.test(u);
+const storyImg=s=>goodImg(s.imageUrl)?s.imageUrl:game(s.gameSlug).img;
 const cat=s=>(CATS[s.category]||CATS.update)[lang==='ar'?0:1];
 const fmtDate=d=>{try{return new Date(d).toLocaleDateString(lang==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}};
 function thumb(s,h){const g=game(s.gameSlug);
- if(s.imageUrl)return `<div class="thumb" ${h?`style="height:${h}px"`:''}><img src="${esc(s.imageUrl)}" alt="" loading="lazy" onerror="this.remove()"><div class="gname">${esc(g[lang])}</div></div>`;
- return `<div class="thumb" style="${h?`height:${h}px;`:''}background:linear-gradient(135deg,${g.c[0]},${g.c[1]})"><div class="gname">${esc(g[lang])}</div></div>`}
+ return `<div class="thumb" ${h?`style="height:${h}px"`:''};background:linear-gradient(135deg,${g.c[0]},${g.c[1]})"><img src="${esc(storyImg(s))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${g.img}'"><div class="gname">${esc(g[lang])}</div></div>`}
 function card(s){const on=savedIds.includes(s.id);
  return `<article class="card"><a href="#/article/${s.id}">${thumb(s)}</a><div class="body">
  <div class="row"><span class="chip blue" style="margin:0">${esc(cat(s))}</span><span class="meta" style="margin:0">${fmtDate(s.publishedDate)}</span></div>
@@ -117,47 +124,53 @@ function card(s){const on=savedIds.includes(s.id);
  <button class="save ${on?'on':''}" onclick="toggleSave('${s.id}')">${on?T[lang].savedBtn:T[lang].save}</button></div></div></article>`}
 function toggleSave(id){savedIds=savedIds.includes(id)?savedIds.filter(x=>x!==id):[...savedIds,id];
  localStorage.setItem('saved',JSON.stringify(savedIds));render()}
-function heroHTML(){const top=stories.slice(0,4);if(!top.length)return '';
- const s=top[heroIdx%top.length],g=game(s.gameSlug);
- return `<section class="hero">${s.imageUrl?`<img class="bg" src="${esc(s.imageUrl)}" alt="" onerror="this.remove()">`:''}
- <div class="shade" style="${s.imageUrl?'':`background:linear-gradient(135deg,${g.c[0]},${g.c[1]})`}"></div>
- <div class="content"><span class="chip">${esc(g[lang])} · ${esc(cat(s))}</span>
- <a href="#/article/${s.id}"><h1>${esc(title(s))}</h1></a><p>${esc(summary(s))}</p>
- <div class="meta">${fmtDate(s.publishedDate)} · ${esc(s.sourceName||'')}</div></div>
- <div class="dots">${top.map((_,i)=>`<button class="${i===heroIdx%top.length?'on':''}" onclick="setHero(${i})"></button>`).join('')}</div></section>`}
+function heroSlides(){return GAMES.map(g=>({g,s:stories.find(x=>x.gameSlug===g.slug)||null}))}
+function heroHTML(){const slides=heroSlides();if(!slides.length)return '';
+ const {g,s}=slides[heroIdx%slides.length];
+ const img=s?storyImg(s):g.img;
+ const head=s?title(s):g[lang];
+ const text=s?summary(s):T[lang].empty;
+ const link=s?`#/article/${s.id}`:`#/game/${g.slug}`;
+ return `<section class="hero"><img class="bg" src="${esc(img)}" alt="" onerror="this.onerror=null;this.src='${g.img}'">
+ <div class="shade"></div>
+ <div class="content"><span class="chip">${esc(g[lang])}${s?' · '+esc(cat(s)):''}</span>
+ <a href="${link}"><h1>${esc(head)}</h1></a><p>${esc(text)}</p>
+ ${s?`<div class="meta">${fmtDate(s.publishedDate)} · ${esc(s.sourceName||'')}</div>`:''}</div>
+ <div class="dots">${slides.map((x,i)=>`<button aria-label="${esc(x.g[lang])}" class="${i===heroIdx%slides.length?'on':''}" onclick="setHero(${i})"></button>`).join('')}</div></section>`}
 function setHero(i){heroIdx=i;render()}
 function homeHTML(){
  const games=GAMES.map(g=>{const gs=stories.filter(s=>s.gameSlug===g.slug);
   return `<a class="game" href="#/game/${g.slug}" style="background:linear-gradient(150deg,${g.c[0]},${g.c[1]})">
-  <b>${esc(g[lang])}</b><small>${gs.length} ${T[lang].stories}${gs[0]?' · '+esc(title(gs[0])):''}</small></a>`}).join('');
- return `${heroHTML()}
+  <img class="bg" src="${g.img}" alt="" loading="lazy" onerror="this.remove()"><div class="shade"></div>
+  <div class="gcontent"><b>${esc(g[lang])}</b><small>${gs.length} ${T[lang].stories}${gs[0]?' · '+esc(title(gs[0])):''}</small></div></a>`}).join('');
+ return `${heroHTML()}<div class="wrap">
  ${updatedAt?`<div class="meta">${T[lang].updated}: ${fmtDate(updatedAt)}</div>`:''}
  <h2 class="sec">${T[lang].games} <span>${GAMES.length}</span></h2><div class="games">${games}</div>
  <h2 class="sec">${T[lang].latest}</h2>
  <div class="tools"><input id="q" placeholder="${T[lang].search}" oninput="filterNews()">
  <select id="catSel" onchange="filterNews()"><option value="">${T[lang].all}</option>
  ${Object.keys(CATS).map(k=>`<option value="${k}">${CATS[k][lang==='ar'?0:1]}</option>`).join('')}</select></div>
- <div class="grid" id="newsGrid">${stories.length?stories.map(card).join(''):`<div class="empty">${T[lang].empty}</div>`}</div>`}
+ <div class="grid" id="newsGrid">${stories.length?stories.map(card).join(''):`<div class="empty">${T[lang].empty}</div>`}</div></div>`}
 function filterNews(){const q=($('#q').value||'').toLowerCase(),c=$('#catSel').value;
  const list=stories.filter(s=>(!c||s.category===c)&&(!q||(title(s)+' '+summary(s)+' '+game(s.gameSlug)[lang]).toLowerCase().includes(q)));
  $('#newsGrid').innerHTML=list.length?list.map(card).join(''):`<div class="empty">${T[lang].noRes}</div>`}
 function gameHTML(slug){const g=game(slug),list=stories.filter(s=>s.gameSlug===slug);
- return `<div style="margin-top:26px"><a class="back" href="#/">← ${T[lang].back}</a></div>
+ return `<div class="wrap page"><div><a class="back" href="#/">← ${T[lang].back}</a></div>
  <h2 class="sec">${esc(g[lang])}</h2>
- ${list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty">${T[lang].empty}</div>`}`}
-function articleHTML(id){const s=stories.find(x=>x.id===id);if(!s)return `<div class="empty" style="margin-top:30px">${T[lang].noRes}</div>`;
+ ${list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty">${T[lang].empty}</div>`}</div>`}
+function articleHTML(id){const s=stories.find(x=>x.id===id);if(!s)return `<div class="wrap page"><div class="empty">${T[lang].noRes}</div></div>`;
  const g=game(s.gameSlug),on=savedIds.includes(s.id);
- return `<article class="article"><a class="back" href="#/game/${g.slug}">← ${esc(g[lang])}</a>
+ return `<div class="wrap page"><article class="article"><a class="back" href="#/game/${g.slug}">← ${esc(g[lang])}</a>
  <div class="cover" style="margin-top:16px;background:linear-gradient(135deg,${g.c[0]},${g.c[1]})">
- ${s.imageUrl?`<img src="${esc(s.imageUrl)}" alt="" onerror="this.remove()">`:''}</div>
+ <img src="${esc(storyImg(s))}" alt="" onerror="this.onerror=null;this.src='${g.img}'"></div>
  <h1>${esc(title(s))}</h1>
  <div class="row"><span class="chip blue" style="margin:0">${esc(cat(s))}</span>
  <span class="meta" style="margin:0">${fmtDate(s.publishedDate)} · ${esc(s.sourceName||'')}</span>
  <button class="save ${on?'on':''}" onclick="toggleSave('${s.id}')">${on?T[lang].savedBtn:T[lang].save}</button></div>
- <p class="sum">${esc(body(s)||summary(s))}</p>
- <a class="srcbtn" href="${esc(s.sourceUrl)}" target="_blank" rel="noopener">${T[lang].readSrc}</a></article>`}
+ ${(body(s)||summary(s)).split(/\n\s*\n/).filter(Boolean).map(par=>`<p class="sum">${esc(par)}</p>`).join('')}
+ <a class="srcbtn" href="${esc(s.sourceUrl)}" target="_blank" rel="noopener">${T[lang].readSrc}</a></article></div>`}
 function savedHTML(){const list=stories.filter(s=>savedIds.includes(s.id));
- return `<h2 class="sec">${T[lang].saved}</h2>${list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty">${T[lang].noRes}</div>`}`}
+ return `<div class="wrap page"><h2 class="sec">${T[lang].saved}</h2>${list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty">${T[lang].noRes}</div>`}</div>`}
 function render(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
  $('#langBtn').textContent=lang==='ar'?'EN':'عربي';
  $('#navHome').textContent=T[lang].home;$('#navSaved').textContent=T[lang].saved;$('#foot').textContent=T[lang].foot;
@@ -166,14 +179,14 @@ function render(){document.documentElement.lang=lang;document.documentElement.di
  else if(h.startsWith('#/article/'))$('#app').innerHTML=articleHTML(h.slice(10));
  else if(h==='#/saved')$('#app').innerHTML=savedHTML();
  else{$('#app').innerHTML=homeHTML();
-  if(stories.length>1)heroTimer=setInterval(()=>{heroIdx++;const el=document.querySelector('.hero');
+  heroTimer=setInterval(()=>{heroIdx=(heroIdx+1)%GAMES.length;const el=document.querySelector('.hero');
    if(el)el.outerHTML=heroHTML()},5000)}
  window.scrollTo(0,0)}
 $('#langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';localStorage.setItem('lang',lang);render()};
 addEventListener('hashchange',render);
 fetch('news.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  stories=(d.stories||[]).sort((a,b)=>String(b.publishedDate).localeCompare(String(a.publishedDate)));
- updatedAt=d.updatedAt||null;render();
+ updatedAt=d.updatedAt||null;GAMES.forEach(g=>{const i=new Image();i.src=g.img});render();
 }).catch(()=>render());
 render();
 </script>
