@@ -103,6 +103,7 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&
 const game=slug=>GAMES.find(g=>g.slug===slug)||GAMES[0];
 const title=s=>lang==='ar'?(s.titleAr||s.titleEn):(s.titleEn||s.titleAr);
 const summary=s=>lang==='ar'?(s.summaryAr||s.summaryEn):(s.summaryEn||s.summaryAr);
+ const body=s=>lang==='ar'?(s.bodyAr||s.bodyEn):(s.bodyEn||s.bodyAr);
 const cat=s=>(CATS[s.category]||CATS.update)[lang==='ar'?0:1];
 const fmtDate=d=>{try{return new Date(d).toLocaleDateString(lang==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}};
 function thumb(s,h){const g=game(s.gameSlug);
@@ -153,7 +154,7 @@ function articleHTML(id){const s=stories.find(x=>x.id===id);if(!s)return `<div c
  <div class="row"><span class="chip blue" style="margin:0">${esc(cat(s))}</span>
  <span class="meta" style="margin:0">${fmtDate(s.publishedDate)} · ${esc(s.sourceName||'')}</span>
  <button class="save ${on?'on':''}" onclick="toggleSave('${s.id}')">${on?T[lang].savedBtn:T[lang].save}</button></div>
- <p class="sum">${esc(summary(s))}</p>
+ <p class="sum">${esc(body(s)||summary(s))}</p>
  <a class="srcbtn" href="${esc(s.sourceUrl)}" target="_blank" rel="noopener">${T[lang].readSrc}</a></article>`}
 function savedHTML(){const list=stories.filter(s=>savedIds.includes(s.id));
  return `<h2 class="sec">${T[lang].saved}</h2>${list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty">${T[lang].noRes}</div>`}`}
