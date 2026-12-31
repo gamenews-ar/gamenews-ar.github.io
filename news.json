@@ -562,6 +562,34 @@
       "addedAt": "2026-12-31T11:45:30.252778+00:00"
     },
     {
+      "id": "minecraft-58ff00fc723c",
+      "gameSlug": "minecraft",
+      "category": "update",
+      "titleEn": "Java Edition 26.4.1",
+      "titleAr": "Java Edition 26.4.1",
+      "summaryEn": "Java Edition 26.4.1",
+      "summaryAr": "Java Edition 26.4.1",
+      "publishedDate": "2026-12-17",
+      "sourceName": "Minecraft",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5rNDduekJ2XzdtWkVFYmdlSU5LQTliRXdmWEpWbUFwc3dTckJocWQwUUo3Y2dDUDh6ejBCaHBZQ0I2RkdIblNRVGtUSUF2NlJkRlRRTjBVbVB4Z0J6MElxNWE1TVg2eHdydkkwQ3VTazlCa0tpblhFSw?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:05.586059+00:00"
+    },
+    {
+      "id": "minecraft-1a6ae0321f23",
+      "gameSlug": "minecraft",
+      "category": "update",
+      "titleEn": "Build and run your own farm in Farm it!",
+      "titleAr": "Build and run your own farm in Farm it!",
+      "summaryEn": "Build and run your own farm in Farm it!",
+      "summaryAr": "Build and run your own farm in Farm it!",
+      "publishedDate": "2026-12-17",
+      "sourceName": "Minecraft",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFA5NlBaMDZSZmlFbXMwamVLRzM1b0pkT2dfVlFMS0ZMOUNuU2ptc0c5NnhkSWJfSEVhUlNqc0JBRExCS0lrVW9SbFEycjllS1VKQnN2b0ZPNy1LOFU?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:06.553754+00:00"
+    },
+    {
       "id": "ea-sports-fc-27-33b6a6d83268",
       "gameSlug": "ea-sports-fc-27",
       "category": "update",
@@ -674,6 +702,20 @@
       "addedAt": "2026-12-31T11:45:48.898704+00:00"
     },
     {
+      "id": "league-of-legends-172d7a5cce93",
+      "gameSlug": "league-of-legends",
+      "category": "update",
+      "titleEn": "Teamfight Tactics patch 19.2",
+      "titleAr": "Teamfight Tactics patch 19.2",
+      "summaryEn": "Teamfight Tactics patch 19.2",
+      "summaryAr": "Teamfight Tactics patch 19.2",
+      "publishedDate": "2026-12-15",
+      "sourceName": "League of Legends",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNdWhrR1MzakdlMm5zXzVwaDdHbTVBa2RfSzlIZ25aSjBxalJRZllLQ2FFZDBSMVoyR2ZUdGJqRFctR2RKTkczQ05HQS0zNmREMnRRaW5BWUtCdlp1VWt0RS0tZW4wTENxTjdrTGU2MHFTMGlyaG9HVWwtT3VlM2gtZ2czcFdWM0w0c3hnMF9NRnp5cElmcmZLOHFzenFZTm8?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:11.863875+00:00"
+    },
+    {
       "id": "ea-sports-fc-27-7e1419f37865",
       "gameSlug": "ea-sports-fc-27",
       "category": "update",
@@ -772,6 +814,34 @@
       "addedAt": "2026-12-31T11:40:32.154568+00:00"
     },
     {
+      "id": "counter-strike-2-a00bebf11e9a",
+      "gameSlug": "counter-strike-2",
+      "category": "update",
+      "titleEn": "Counter-Strike 2 - The PGL Singapore Major Grand Finals",
+      "titleAr": "Counter-Strike 2 - The PGL Singapore Major Grand Finals",
+      "summaryEn": "Counter-Strike 2 - The PGL Singapore Major Grand Finals",
+      "summaryAr": "Counter-Strike 2 - The PGL Singapore Major Grand Finals",
+      "publishedDate": "2026-12-12",
+      "sourceName": "Counter-Strike 2",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9LZjBRU0l6WFB6ZEI3cktvTm5UanN4aTBNV0FvVkF1WFdEajlGeGJRXy1ZcE1yMUYyWjBETFRyOG9ZYTUySUNuM0tjLS1tVDJqa0c4aXdLRFVSeFhPdmo4eTdoYS1XUERWTzktaGZFcW5GLVNWY2c?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:25.330116+00:00"
+    },
+    {
+      "id": "counter-strike-2-3180e7d50e05",
+      "gameSlug": "counter-strike-2",
+      "category": "update",
+      "titleEn": "Гранд финалите на значителния шампионат PGL Singapore",
+      "titleAr": "Гранд финалите на значителния шампионат PGL Singapore",
+      "summaryEn": "Гранд финалите на значителния шампионат PGL Singapore",
+      "summaryAr": "Гранд финалите на значителния шампионат PGL Singapore",
+      "publishedDate": "2026-12-12",
+      "sourceName": "Counter-Strike 2",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQWnZDamhpbGRUUjBIMDFFNTBXQ2RzWVI1QnV2dG9BRUFySUNqc2VzbUdNZFBRYTNMc29pQ0ozWU1HMUNlQkpESHFkVUdGMGVQeVRHRlRJSmoxOFFIWk5vLWk3QnBKX0VzT1p5c3p2cmFTUENYVXdZcDEySW91WnhxSW5uUkh1UQ?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:26.222550+00:00"
+    },
+    {
       "id": "free-fire-a5f23619af8a",
       "gameSlug": "free-fire",
       "category": "update",
@@ -800,6 +870,20 @@
       "addedAt": "2026-12-31T11:39:52.403716+00:00"
     },
     {
+      "id": "ea-sports-fc-27-a48f30eca17f",
+      "gameSlug": "ea-sports-fc-27",
+      "category": "update",
+      "titleEn": "EA SPORTS FC™ 27 | Title Update v1.3.1",
+      "titleAr": "EA SPORTS FC™ 27 | Title Update v1.3.1",
+      "summaryEn": "EA SPORTS FC™ 27 | Title Update v1.3.1",
+      "summaryAr": "EA SPORTS FC™ 27 | Title Update v1.3.1",
+      "publishedDate": "2026-12-10",
+      "sourceName": "EA SPORTS",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMifkFVX3lxTE52OXJ3RzR2WE5CRmJLQkdWVElBcWgyUUl0NUEzUzBKeUVsX3cycEJiX0dfRDVpUFdxTi1vQ2kwYWNtNkVWNGNNaEdvZDlqWnB4VEctM2VHb1NrS0VlaXBMNDM2bEtjcFdrUXRLX1NOWmRnWXhYTTFKellXdkY3Zw?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:19.645096+00:00"
+    },
+    {
       "id": "valorant-efd07b457195",
       "gameSlug": "valorant",
       "category": "update",
@@ -812,6 +896,34 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOSHAzNzR2ZzJCR3ZKMzh6TWdaQ1lnNEdjWS0zaVJaMThoU2pyN3pfX1VLeVZLUExEcEpXTWcxM1FtR0d3V1lVT0FSZ0FrQ3hpQjAxMFh3aDV5YzVXQ1VYM1B6NHNxdTBjRjFRQzNhaHp1WXlqWS1CX0NfVkdtMWdRdllmaExsTERnZDVrWGxkNWdxc1ZOWlFKTHZtQUJEcEdITk9UQWZPYktyOVNtX1c0SzZMcmhxdw?oc=5&hl=en-US&gl=US&ceid=US:en",
       "imageUrl": "",
       "addedAt": "2026-12-31T11:40:03.032109+00:00"
+    },
+    {
+      "id": "ea-sports-fc-27-ce59fec7a016",
+      "gameSlug": "ea-sports-fc-27",
+      "category": "update",
+      "titleEn": "Linked Accounts Tool",
+      "titleAr": "Linked Accounts Tool",
+      "summaryEn": "Linked Accounts Tool",
+      "summaryAr": "Linked Accounts Tool",
+      "publishedDate": "2026-12-09",
+      "sourceName": "EA SPORTS",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5xNFcyYWxyRm9xTjhBa25jUEtRVkdTVUtveTU1OVAxX1V4ei1hRHFCRkZ6b0hZUy1PaWhiMmJHcTFUWUpSM3NSUlkzdHlfaW5oazdrS3ZUczlWUGF1UzJsZlNqWDJFdw?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:20.768302+00:00"
+    },
+    {
+      "id": "league-of-legends-92f07d650a77",
+      "gameSlug": "league-of-legends",
+      "category": "update",
+      "titleEn": "League of Legends Patch 26.24 Notes",
+      "titleAr": "League of Legends Patch 26.24 Notes",
+      "summaryEn": "League of Legends Patch 26.24 Notes",
+      "summaryAr": "League of Legends Patch 26.24 Notes",
+      "publishedDate": "2026-12-08",
+      "sourceName": "League of Legends",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOTm5BWG1CcnJ5VW9XenNjM0Jfb0swZWYzeGJfQTRBODVka3pXY0tOcFZOUUk5NkRJNVVDMUk4TENsbTdxWlJYUGExdFliT1AxYUtWcWlacTl5UlpfdkFMT2g0Zm5EdDQtdGFCUndSQTlpT0hyYng4cEdSX2E3SkxaSVNFVmZORVBIdmtYcjFQQXVSbzVYZFNr?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:13.282234+00:00"
     },
     {
       "id": "clash-royale-580a9ab738d5",
@@ -982,6 +1094,20 @@
       "addedAt": "2026-12-31T11:40:16.144053+00:00"
     },
     {
+      "id": "league-of-legends-d89424cda055",
+      "gameSlug": "league-of-legends",
+      "category": "update",
+      "titleEn": "Teamfight Tactics patch 19.1",
+      "titleAr": "Teamfight Tactics patch 19.1",
+      "summaryEn": "Teamfight Tactics patch 19.1",
+      "summaryAr": "Teamfight Tactics patch 19.1",
+      "publishedDate": "2026-12-01",
+      "sourceName": "League of Legends",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOejEzamV4ZnNmZHV1aGUzdWJrQUJYOFVIcm54NmhCUk5sbTd6RmtYbHdmX0RpbnhDakp3N1VWbG9aSXkzbE90aDRaejNZeVJMczViME80WGhjbGVyLUlxcXZoT3FuNDd2M3JiN250aFA3WFpYamJ2WmxORXQ0M1FWLTE0aGc1UmVxX1BYbnNZVl90RXdncnROYWl3MWJzc0U?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:14.510988+00:00"
+    },
+    {
       "id": "call-of-duty-mobile-5cdf22312f4a",
       "gameSlug": "call-of-duty-mobile",
       "category": "update",
@@ -1122,6 +1248,20 @@
       "addedAt": "2026-12-31T11:45:34.142068+00:00"
     },
     {
+      "id": "league-of-legends-9eebe53441c8",
+      "gameSlug": "league-of-legends",
+      "category": "event",
+      "titleEn": "Convergence Fest Side Events and The Encore Details!",
+      "titleAr": "Convergence Fest Side Events and The Encore Details!",
+      "summaryEn": "Convergence Fest Side Events and The Encore Details!",
+      "summaryAr": "Convergence Fest Side Events and The Encore Details!",
+      "publishedDate": "2026-11-17",
+      "sourceName": "League of Legends",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPekFYeVNDaU1Gb2ZBNDBXTENXMnJWcjRQM29yZXlmRlB3THdHMk5KNzJrUHd3VzNTRkZteXJJeEdSX2ZJN1VrY2N5UmxEbkx4QzNYTGFjMEF3a3FOYnNvOHVhTUNpQWpnVzNVY0ZRQTBzNi1zVEpSLS1rRTZ1S0U0bmxmWlNhQ0s0ejRibXpHSlo2RTBXQUw4VzduaVFzc0ZkaXBScWF2ejVQdHlnR2ZYLW0zSVM2QXM3RlE?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:15.334485+00:00"
+    },
+    {
       "id": "clash-royale-ac251b934d9e",
       "gameSlug": "clash-royale",
       "category": "update",
@@ -1164,6 +1304,34 @@
       "addedAt": "2026-12-31T11:40:29.082390+00:00"
     },
     {
+      "id": "league-of-legends-c1b672918dfa",
+      "gameSlug": "league-of-legends",
+      "category": "update",
+      "titleEn": "New Dawn Homepage",
+      "titleAr": "New Dawn Homepage",
+      "summaryEn": "New Dawn Homepage",
+      "summaryAr": "New Dawn Homepage",
+      "publishedDate": "2026-11-14",
+      "sourceName": "League of Legends",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5ZOGlaNndmT2tpTFpkaG1wa2JTdFNYby1JbDluSno4RnN5QTJFMWRXZmt5MnctY1FQTmE4djZUQmh6czNyNVZReHdsLUg4VG8wVllfXzdGb3ZwRzQ?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:16.197942+00:00"
+    },
+    {
+      "id": "pubg-mobile-ff7605ba9d63",
+      "gameSlug": "pubg-mobile",
+      "category": "update",
+      "titleEn": "PUBG MOBILE FLASH",
+      "titleAr": "PUBG MOBILE FLASH",
+      "summaryEn": "PUBG MOBILE FLASH",
+      "summaryAr": "PUBG MOBILE FLASH",
+      "publishedDate": "2026-11-13",
+      "sourceName": "PUBG Mobile",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiTEFVX3lxTFBjVTFOTFNSdl81blhJVVJQT3prZWx2OUdXMW5pMjNjbFE2WEhGUWtIWUZFTDdNV3FPeWNEeWNSYkRDSG5xNzBzdmhzeFE?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:53:51.574451+00:00"
+    },
+    {
       "id": "pubg-mobile-4cc7a004d990",
       "gameSlug": "pubg-mobile",
       "category": "update",
@@ -1192,6 +1360,48 @@
       "addedAt": "2026-12-31T11:39:48.021598+00:00"
     },
     {
+      "id": "brawl-stars-004f59336501",
+      "gameSlug": "brawl-stars",
+      "category": "tournament",
+      "titleEn": "Esports × Latest from Brawl Stars",
+      "titleAr": "Esports × Latest from Brawl Stars",
+      "summaryEn": "Esports × Latest from Brawl Stars",
+      "summaryAr": "Esports × Latest from Brawl Stars",
+      "publishedDate": "2026-11-12",
+      "sourceName": "Supercell",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE0wQ2dneXJzWWtiZGpEWlYzZWpLRFlhcjl0cVp2WGMxTlREc2cyLVlUUU00N3VFVmVvbUdxV25VaV9fMjRqUXRvbm5pSkVGcjgxMFUwUjRFSXhsQVl1TXJrd1Y2TnJ4LWs?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:34.963962+00:00"
+    },
+    {
+      "id": "brawl-stars-256c0851f371",
+      "gameSlug": "brawl-stars",
+      "category": "update",
+      "titleEn": "Latest from Brawl Stars",
+      "titleAr": "Latest from Brawl Stars",
+      "summaryEn": "Latest from Brawl Stars",
+      "summaryAr": "Latest from Brawl Stars",
+      "publishedDate": "2026-11-12",
+      "sourceName": "Supercell",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9LWjVPZWttNmtteEVOQXFJc0gxMlVGRjAxV2dwYmlpQTdHYVNDZWhpVFRfaTFZT1VqRkM4TV8weFlmOTBleW9MV3RjdDA5ZTVoaXJR?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:36.172124+00:00"
+    },
+    {
+      "id": "brawl-stars-ce2f2b88b795",
+      "gameSlug": "brawl-stars",
+      "category": "update",
+      "titleEn": "Brawler Traits",
+      "titleAr": "Brawler Traits",
+      "summaryEn": "Brawler Traits",
+      "summaryAr": "Brawler Traits",
+      "publishedDate": "2026-11-12",
+      "sourceName": "Supercell",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQT25uUHpqMWtodkRIdkhRTEN6a3VvV2pndXVBUkRKSmtOU05UNm4tSC1YZUxLUkxfOEY2ajRPNGRzUzFhcUdGdGlwbDdXdjRjek44OVE5NjZjd2hzSU1FU0J2MzRoa3hlQWczcnhvSHlfZ3VKSWkzVGdqOXpURVREcA?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:37.413944+00:00"
+    },
+    {
       "id": "brawl-stars-d800913fa19f",
       "gameSlug": "brawl-stars",
       "category": "update",
@@ -1204,20 +1414,6 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMic0FVX3lxTE5EOGY3WWFfR0YtMHhlMTRMWFVTMXcxa0VNZTlwczk3ZDhIaG16WXI3TkhMazVpSmVmUVppd3NWM1gyX3Jkbkt4cVM0amxoZ05CTnVCU0p3b2wtdG11SjROblptNWRKbWxSNmhzVDF1LVVMdGs?oc=5&hl=en-US&gl=US&ceid=US:en",
       "imageUrl": "",
       "addedAt": "2026-12-31T11:46:00.760595+00:00"
-    },
-    {
-      "id": "brawl-stars-e5200a985597",
-      "gameSlug": "brawl-stars",
-      "category": "update",
-      "titleEn": "Ranked Pro Pass",
-      "titleAr": "Ranked Pro Pass",
-      "summaryEn": "Ranked Pro Pass",
-      "summaryAr": "Ranked Pro Pass",
-      "publishedDate": "2026-11-12",
-      "sourceName": "Supercell",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQa3dLNnRFbExzVmJmVFRWck04ckoxaVNveFZ0bXNQWnFFaGFlcFd4WWlQMXJ1cVo4Z2ItbE1nZDh6VjZxQ2p6NUt6SHU4NUNpYlE3ZFBSb0xkZjd2OXhuaGpna2YzWF81QjJGeE1PbHZvVk85MHVyUEs3UnUySzhIZlZR?oc=5&hl=en-US&gl=US&ceid=US:en",
-      "imageUrl": "",
-      "addedAt": "2026-12-31T11:46:01.939448+00:00"
     },
     {
       "id": "clash-royale-6ab4371e19f6",
@@ -1246,6 +1442,20 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1hRUtFRGNOTHhSLTNFTFo1R2ZFN29sNFdNTWtXdDhNNUhXekloYTBIUFU3NndXZzdkTk9XQ1g1VFFZajAzUlJrdkVCZ05iYncxa2xJUU9Ha1pHXzNKU3RxbQ?oc=5&hl=en-US&gl=US&ceid=US:en",
       "imageUrl": "",
       "addedAt": "2026-12-31T11:40:29.887958+00:00"
+    },
+    {
+      "id": "pubg-mobile-152646bb09fa",
+      "gameSlug": "pubg-mobile",
+      "category": "update",
+      "titleEn": "V4.7 Update Announcement",
+      "titleAr": "V4.7 Update Announcement",
+      "summaryEn": "V4.7 Update Announcement",
+      "summaryAr": "V4.7 Update Announcement",
+      "publishedDate": "2026-11-11",
+      "sourceName": "PUBG Mobile",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNWWtjdC1sallUM21kdVFDSUZjV1hDQXdFOS1ucXBUUXoxWEU3a2RkRXpkTzN2NXJodGZ3N1p5dFpIUURoUlFnbzNNdnRJbTJqdnJ6ejVYREhNdDhpLVI4XzI2cXphSGp5RlBHM0ZJYUVNSG9tdnZIRUdia1Fua3l2SnhwcHRoV1J1SWJtaHZNdzdOUUF2enV6NHhQM1FWcVB4ZU9kcXU2RTkxaVg0Uk10REtGTU5rN1BJZC0zYklB?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:53:52.506553+00:00"
     },
     {
       "id": "fortnite-e249e3a2d63d",
@@ -1430,6 +1640,48 @@
       "addedAt": "2026-12-31T11:46:08.737150+00:00"
     },
     {
+      "id": "mobile-legends-297985dfb79f",
+      "gameSlug": "mobile-legends",
+      "category": "update",
+      "titleEn": "Share 10,000,000 Diamonds and $10,000 Cash",
+      "titleAr": "Share 10,000,000 Diamonds and $10,000 Cash",
+      "summaryEn": "Share 10,000,000 Diamonds and $10,000 Cash",
+      "summaryAr": "Share 10,000,000 Diamonds and $10,000 Cash",
+      "publishedDate": "2026-11-02",
+      "sourceName": "Mobile Legends",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBBQ2tLcUN5bWZ5Y1dBVlp2SEllU1MzTFJJR1hvRmxfc1pTQ0tlNE5Qd21aOTl2TGxtbVFQUDZQNHpDVTlVM0xuS2wzQQ?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:31.502045+00:00"
+    },
+    {
+      "id": "valorant-a3d185c24eb9",
+      "gameSlug": "valorant",
+      "category": "update",
+      "titleEn": "Breach",
+      "titleAr": "Breach",
+      "summaryEn": "Breach",
+      "summaryAr": "Breach",
+      "publishedDate": "2026-11-01",
+      "sourceName": "VALORANT",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE4yRnY4RW5vS1hZOUdMVTd1clhLRWFJUkhRS1hEUl9PbHZLai1UVWlTMk5fdGtSZkhkUURCVzBqcXZtdzBoLW5uOVQzLVZ2RktYRmNvVQ?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:53:58.776682+00:00"
+    },
+    {
+      "id": "valorant-74261304b241",
+      "gameSlug": "valorant",
+      "category": "update",
+      "titleEn": "Harbor",
+      "titleAr": "Harbor",
+      "summaryEn": "Harbor",
+      "summaryAr": "Harbor",
+      "publishedDate": "2026-11-01",
+      "sourceName": "VALORANT",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9kTl9lOEQtQmFRZ19RZ01JSjFobW04QXFIYmF6Uk8wdUhMVDJZcnROV05jVnBEZUJGQ1l2UlRaRmhoOHNKR0JfNWh6SF9KanBmNG4zeA?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:53:59.950560+00:00"
+    },
+    {
       "id": "fortnite-d10922959ef0",
       "gameSlug": "fortnite",
       "category": "update",
@@ -1458,6 +1710,34 @@
       "addedAt": "2026-12-31T11:45:17.466452+00:00"
     },
     {
+      "id": "pubg-mobile-c1ec5fea7f44",
+      "gameSlug": "pubg-mobile",
+      "category": "update",
+      "titleEn": "CLUB Invitation",
+      "titleAr": "CLUB Invitation",
+      "summaryEn": "CLUB Invitation",
+      "summaryAr": "CLUB Invitation",
+      "publishedDate": "2026-10-28",
+      "sourceName": "PUBG Mobile",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxNT1BoOVFodFFFLTJmLWs5LVhKY0g3cXJaQWNKMzB3QmE5bXhNVGVrbFkzOHBkbEg1bkdvQVZjaks4M0lsQVpzVURGMkZ4c05SdWFPZDhHTTUwVnQ0VTNlcDVJMG5RSVYxLUJZTWhaQ2xpdmtDODlOekFJWmV4cUUxcWFLRVdCN3dBZWZrZEhfYjZlV2k3VlYyN0FKcm85RVFUa2NEWVItTE14Q1BNSVAzV1d6bno4UGZGR19BdmlXN0pfRURhMWs5QTZKLUNSUk5LNGpKREl6T2ZleFVEYlRmdFFVdmVJZ1o2SVpZaE1welc3SWxBOEY5TGhuRXE?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:53:53.649931+00:00"
+    },
+    {
+      "id": "clash-royale-b301066458e9",
+      "gameSlug": "clash-royale",
+      "category": "update",
+      "titleEn": "New Season: King vs. King! × Clash Royale",
+      "titleAr": "New Season: King vs. King! × Clash Royale",
+      "summaryEn": "New Season: King vs. King! × Clash Royale",
+      "summaryAr": "New Season: King vs. King! × Clash Royale",
+      "publishedDate": "2026-10-27",
+      "sourceName": "Supercell",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQSDlBV3VkdDBSQkoxdnRTd185M1BNazNJRnJzXzJyNGV4d2ZRR2d2OXI1R212N1NUc0I3UWRuN1NUU3NGTExoNzBkanZBSm0tbWxvcUQyUHlPZjdBcm5HWC1fMk5VSHR0OGNjaHZJXzJScWV4MFVUUWl6MU5iWUkwcTlzeTh3bVRFMEJtR2lkMA?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:41.510373+00:00"
+    },
+    {
       "id": "call-of-duty-mobile-aa3540d68eb9",
       "gameSlug": "call-of-duty-mobile",
       "category": "update",
@@ -1470,6 +1750,20 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPWGplOFNLVlJhU0huOGU5VkFHcmVKLUlIMEh3bk10a1gtcm9kcjlidnJiU1oxZzd1VWFsRWQ1SU5uRXVRWElEd0N0MVNDLTY1Y1p0UVhlUHlPNldvUkN2RmJENkZ3LVpoanFrT3JPTGJmZElpRmhORkoyTmJzR0Q2QmdWcXRPUVMyT25TdVdSZk9VbFhUalhDRTlB?oc=5&hl=en-US&gl=US&ceid=US:en",
       "imageUrl": "",
       "addedAt": "2026-12-31T11:45:36.285009+00:00"
+    },
+    {
+      "id": "pubg-mobile-50d3ededc3de",
+      "gameSlug": "pubg-mobile",
+      "category": "update",
+      "titleEn": "PDP April Fools Outfit Design Contest",
+      "titleAr": "PDP April Fools Outfit Design Contest",
+      "summaryEn": "PDP April Fools Outfit Design Contest",
+      "summaryAr": "PDP April Fools Outfit Design Contest",
+      "publishedDate": "2026-10-23",
+      "sourceName": "PUBG Mobile",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBHN1ZfeGcydTBScHdlYmo0ODBxYlgxZDlEZDVjOHFtSUVkQTllT0UyeVZaVWc3S3VPM25seS13TGJST1BHaUQyelAwV1poSzcwX0dhaDhVUW8tSy1sZlJzU2h1SWs5emZxRjhaWGZZTUhwR1hELTFvczBqYnhGUmc?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:53:54.986159+00:00"
     },
     {
       "id": "free-fire-528b2452cdb6",
@@ -1526,6 +1820,62 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9TbXkyMll3TEZDTmNadGw5UzBfLXo2NEpEcVRqck1BQW1hNTF1cEVxMnZaZEhUZ3R0SnRsV09HeFRVazlMSmh4cHI3V1FyVmp1WEx2amNiWVJhaVpIWjVEZUo2MldVdkRaTURuekdNcw?oc=5&hl=en-US&gl=US&ceid=US:en",
       "imageUrl": "",
       "addedAt": "2026-12-31T11:45:55.258005+00:00"
+    },
+    {
+      "id": "call-of-duty-mobile-729fc166d71b",
+      "gameSlug": "call-of-duty-mobile",
+      "category": "coming-soon",
+      "titleEn": "Get the Shattered Relay Weapon Blueprint for Call of Duty: Mobile as a Call of Duty: Modern Warfare 4 Pre-order Bonus - Call of Duty® | Best-Selling Video Game Franchise",
+      "titleAr": "Get the Shattered Relay Weapon Blueprint for Call of Duty: Mobile as a Call of Duty: Modern Warfare 4 Pre-order Bonus - Call of Duty® | Best-Selling Video Game Franchise",
+      "summaryEn": "Get the Shattered Relay Weapon Blueprint for Call of Duty: Mobile as a Call of Duty: Modern Warfare 4 Pre-order Bonus - Call of Duty® | Best-Selling Video Game Franchise",
+      "summaryAr": "Get the Shattered Relay Weapon Blueprint for Call of Duty: Mobile as a Call of Duty: Modern Warfare 4 Pre-order Bonus - Call of Duty® | Best-Selling Video Game Franchise",
+      "publishedDate": "2026-10-12",
+      "sourceName": "Call of Duty",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMilgFBVV95cUxObEdiR2htQzNhRU1HS3RILXl0VDgyVWpzVklRYUp6Y1c2VTh4SkRrckFRcmV6Z1JqdFd0NU1VTDFsd0VLcGFkVnN3TXVTT1VGcWhGMU9vVVZHell3TDVGUmNFRk40OU1iak5WMUh4cjhPS0FUcXhRVXJEU2pWQmZ3eTJ2TlF0VzkwNWpuM0dPZzhpVzJpRVE?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:17.965010+00:00"
+    },
+    {
+      "id": "pubg-mobile-eaa8c7610c9b",
+      "gameSlug": "pubg-mobile",
+      "category": "update",
+      "titleEn": "V4.7 Beta Test 2 Update Announcement",
+      "titleAr": "V4.7 Beta Test 2 Update Announcement",
+      "summaryEn": "V4.7 Beta Test 2 Update Announcement",
+      "summaryAr": "V4.7 Beta Test 2 Update Announcement",
+      "publishedDate": "2026-10-10",
+      "sourceName": "PUBG Mobile",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPQmxwTi1OaUQ3eEJseWNlWlZBMGtkUGcwWmxEa0J3dWNxTl9rS1B2Z2ZoWWVtMGxpbW1XSmJnZXdkTmtlQXhQcHFVWHp2azJzenZNaDhyTks2Yy04YnZkVW9UdGRVbjJUR0Q0azRhdTEta2V0dWU1UGp2R2NtdW1ycGtiREFkbWQtVml5TVdsUmRVaGphdFJmNGVldWtmMEc5SUF3dHlSSXpqUWsxMGhLNE1Zc3BwektUdzVpLW1R?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:53:56.345758+00:00"
+    },
+    {
+      "id": "clash-royale-13010f6ad5ae",
+      "gameSlug": "clash-royale",
+      "category": "update",
+      "titleEn": "October Balance Changes × Clash Royale",
+      "titleAr": "October Balance Changes × Clash Royale",
+      "summaryEn": "October Balance Changes × Clash Royale",
+      "summaryAr": "October Balance Changes × Clash Royale",
+      "publishedDate": "2026-10-05",
+      "sourceName": "Supercell",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNcEY0NlM1aFdHM21rQmxadEk4cE5jcFdRMVRTcXZWQWFvOFpRYUVpa2VJbkNYcTZhWFBmN1ZHM1dEOEU2SWlJaHp0TnJ2WFpVV1RzZm05aXN3X0RNQ2xURGNkYVpmUkZrRGNudkhrVFRJZnBGc2xTSHZNT0ZfQ3lNRm1pYWFJQ1N1b2lwelBDRFFtOWhqcnc?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:42.757849+00:00"
+    },
+    {
+      "id": "mobile-legends-bb0fa1257cc0",
+      "gameSlug": "mobile-legends",
+      "category": "update",
+      "titleEn": "404",
+      "titleAr": "404",
+      "summaryEn": "404",
+      "summaryAr": "404",
+      "publishedDate": "2026-10-04",
+      "sourceName": "Mobile Legends",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9OMVdRdHdBS1k2N2RURGNIYXNvSzhqTGliYmhha2pkMnFvRlc0TG45bHV2V09iNEIwT2tLN1ZRV2FJa2dSZGNRczNIUTB4MGx5cVlNUDI2Q2JtUWF4QVhPSW5sNWVmVjd2aXNhNHEtU3g?oc=5&hl=en-US&gl=US&ceid=US:en",
+      "imageUrl": "",
+      "addedAt": "2026-12-31T11:54:33.003473+00:00"
     }
   ]
 }
