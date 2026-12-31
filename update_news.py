@@ -349,6 +349,68 @@ def translate_ar(text):
     return out
 
 
+
+def _ms_translate_batch(texts):
+    """Translate many texts in ONE Microsoft request (far fewer calls,
+    so we do not hit rate limits halfway through the story list)."""
+    if time.time() - _MS_TOKEN["at"] > 480 or not _MS_TOKEN["value"]:
+        resp = requests.get("https://edge.microsoft.com/translate/auth",
+                            headers=HEADERS, timeout=20)
+        resp.raise_for_status()
+        _MS_TOKEN["value"] = resp.text.strip()
+        _MS_TOKEN["at"] = time.time()
+    resp = requests.post(
+        "https://api-edge.cognitive.microsofttranslator.com/translate"
+        "?api-version=3.0&to=ar",
+        json=[{"Text": t} for t in texts],
+        headers={"Authorization": "Bearer " + _MS_TOKEN["value"],
+                 "Content-Type": "application/json"},
+        timeout=30)
+    resp.raise_for_status()
+    return [item["translations"][0]["text"] for item in resp.json()]
+
+
+def translate_many_ar(texts):
+    """Batch-translate a list; anything the batch misses or leaves in
+    English falls back to the single-text providers."""
+    results = [None] * len(texts)
+    pending = []
+    for i, text in enumerate(texts):
+        if not text or not _needs_arabic(text):
+            results[i] = text
+        elif text in _TRANSLATE_CACHE:
+            results[i] = _TRANSLATE_CACHE[text]
+        elif len(text) > 4500:
+            results[i] = translate_ar(text)
+        else:
+            pending.append(i)
+    groups, current, total = [], [], 0
+    for i in pending:
+        if current and (len(current) >= 20 or total + len(texts[i]) > 8000):
+            groups.append(current)
+            current, total = [], 0
+        current.append(i)
+        total += len(texts[i])
+    if current:
+        groups.append(current)
+    for group in groups:
+        protected = [_protect_terms(texts[i]) for i in group]
+        try:
+            outs = _ms_translate_batch([p for p, _ in protected])
+        except Exception as exc:
+            print(f"  batch translate failed: {exc}", file=sys.stderr)
+            outs = []
+        for (i, (_, found), out) in zip(group, protected, outs):
+            restored = _restore_terms(out, found) if out else ""
+            if restored and not _needs_arabic(restored):
+                results[i] = restored
+                _TRANSLATE_CACHE[texts[i]] = restored
+    for i in pending:
+        if results[i] is None:
+            results[i] = translate_ar(texts[i])
+    return results
+
+
 # ---------------------------------------------------------------- page parsing
 class PageParser(HTMLParser):
     SKIP = {"script", "style", "nav", "header", "footer", "aside", "form",
@@ -690,22 +752,29 @@ def refresh_existing(existing, limit=200):
             story.get("sourceUrl") or "")
 
 
-def retranslate_existing(existing):
-    """Translate every field that is still not Arabic: titles and summaries
-    for all stories first (they show on the home page), then bodies."""
+def retranslate_existing(existing, phases=None):
+    """Translate every field that is still not Arabic, in batches.
+    Titles/summaries run before bodies so the visible text is done first,
+    and a later call retries whatever a provider missed."""
+    if phases is None:
+        phases = ((("titleEn", "titleAr"), ("summaryEn", "summaryAr")),
+                  (("bodyEn", "bodyAr"),))
     done = 0
-    for keys in ((("titleEn", "titleAr"), ("summaryEn", "summaryAr")),
-                 (("bodyEn", "bodyAr"),)):
+    for keys in phases:
+        jobs = []
         for story in existing:
             for en_key, ar_key in keys:
                 en = (story.get(en_key) or "").strip()
                 ar = (story.get(ar_key) or "").strip()
-                if not en or (ar and not _needs_arabic(ar)):
-                    continue
-                translated = translate_ar(en) if _needs_arabic(en) else en
-                if translated and translated != ar:
-                    story[ar_key] = translated
-                    done += 1
+                if en and (not ar or _needs_arabic(ar)):
+                    jobs.append((story, ar_key, en))
+        if not jobs:
+            continue
+        translated = translate_many_ar([en for _, _, en in jobs])
+        for (story, ar_key, _), out in zip(jobs, translated):
+            if out and out != (story.get(ar_key) or "").strip():
+                story[ar_key] = out
+                done += 1
     if done:
         print(f"  retranslated {done} fields")
 
@@ -715,6 +784,7 @@ def main():
         s.get("gameSlug", ""), s.get("titleEn") or "",
         s.get("sourceUrl") or "", s.get("bodyEn") or "")
         and not is_non_news(s.get("titleEn") or "", s.get("sourceUrl") or "")]
+    retranslate_existing(existing, ((("titleEn", "titleAr"), ("summaryEn", "summaryAr")),))
     refresh_existing(existing)
     existing = [s for s in existing if passes_strict(
         s.get("gameSlug", ""), s.get("titleEn") or "",
