@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>أخبار الألعاب | Game News</title>
+<title>Game News</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
@@ -85,9 +85,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
 </head>
 <body>
 <header><div class="bar">
-<a class="logo" href="#/">أخبار <span>الألعاب</span></a>
+<a class="logo" id="logo" href="#/">Game <span>News</span></a>
 <nav><a href="#/" id="navHome"></a><a href="#/saved" id="navSaved"></a></nav>
-<button class="langbtn" id="langBtn">EN</button>
+<button class="langbtn" id="langBtn">عربي</button>
 </div></header>
 <main id="app"></main>
 <footer id="foot"></footer>
@@ -113,7 +113,7 @@ const T={
 ar:{home:'الرئيسية',saved:'المحفوظة',games:'الألعاب',latest:'آخر الأخبار',search:'ابحث عن خبر أو لعبة...',all:'كل التصنيفات',empty:'لسا ما في أخبار منزّلة. الأخبار رح تظهر هون بعد أول تشغيل للتحديث التلقائي.',noRes:'ما في نتائج مطابقة.',readSrc:'اقرأ الخبر كاملاً بالمصدر الرسمي',back:'رجوع',save:'حفظ',savedBtn:'محفوظ',stories:'خبر',updated:'آخر تحديث',readMore:'اقرأ الخبر',gameNews:'كل أخبار اللعبة',heroEmpty:'تابع آخر أخبار {game} وتحديثاتها أول بأول.',foot:'أخبار الألعاب — عناوين وروابط من المواقع الرسمية، تتحدث تلقائياً كل يوم.'},
 en:{home:'Home',saved:'Saved',games:'Games',latest:'Latest News',search:'Search news or a game...',all:'All categories',empty:'No news downloaded yet. Stories will appear here after the first automatic update runs.',noRes:'No matching results.',readSrc:'Read the full story at the official source',back:'Back',save:'Save',savedBtn:'Saved',stories:'stories',updated:'Last updated',readMore:'Read the story',gameNews:'All game news',heroEmpty:'Follow the latest {game} news and updates as they drop.',foot:'Game News — headlines and links from official sites, updated automatically every day.'}
 };
-let lang=localStorage.getItem('lang')||'ar';
+let lang=localStorage.getItem('siteLang')||'en';if(lang!=='ar')lang='en';
 let stories=[],updatedAt=null,heroIdx=0,heroTimer=null;
 let savedIds=JSON.parse(localStorage.getItem('saved')||'[]');
 const $=s=>document.querySelector(s);
@@ -193,6 +193,8 @@ function articleHTML(id){const s=stories.find(x=>x.id===id);if(!s)return `<div c
 function savedHTML(){const list=stories.filter(s=>savedIds.includes(s.id));
  return `<div class="wrap page"><h2 class="sec">${T[lang].saved}</h2>${list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty">${T[lang].noRes}</div>`}</div>`}
 function render(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ $('#logo').innerHTML=lang==='ar'?'أخبار <span>الألعاب</span>':'Game <span>News</span>';
+ document.title=lang==='ar'?'أخبار الألعاب':'Game News';
  $('#langBtn').textContent=lang==='ar'?'EN':'عربي';
  $('#navHome').textContent=T[lang].home;$('#navSaved').textContent=T[lang].saved;$('#foot').textContent=T[lang].foot;
  const h=location.hash||'#/';clearInterval(heroTimer);
@@ -203,7 +205,7 @@ function render(){document.documentElement.lang=lang;document.documentElement.di
   heroTimer=setInterval(()=>{heroIdx=(heroIdx+1)%GAMES.length;const el=document.querySelector('.hero');
    if(el)el.outerHTML=heroHTML()},6000)}
  window.scrollTo(0,0)}
-$('#langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';localStorage.setItem('lang',lang);render()};
+$('#langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';localStorage.setItem('siteLang',lang);render()};
 addEventListener('hashchange',render);
 fetch('news.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  stories=(d.stories||[]).sort((a,b)=>String(b.publishedDate).localeCompare(String(a.publishedDate)));

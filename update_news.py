@@ -13,6 +13,7 @@ import html
 import json
 import re
 import sys
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -175,6 +176,59 @@ def local_cover(slug):
 
 # ---------------------------------------------------------------- translation
 _TRANSLATE_CACHE = {}
+_MS_TOKEN = {"value": "", "at": 0.0}
+
+# Game titles (and company names) stay in English inside Arabic text.
+PROTECTED_TERMS = [
+    "Mobile Legends: Bang Bang", "Call of Duty: Mobile",
+    "Call of Duty Mobile", "League of Legends", "Counter-Strike 2",
+    "Counter Strike 2", "EA SPORTS FC 27", "EA Sports FC 27",
+    "EA SPORTS FC", "EA Sports FC", "Genshin Impact", "PUBG Mobile",
+    "Mobile Legends", "Call of Duty", "Brawl Stars", "Clash Royale",
+    "Free Fire", "Fortnite", "Minecraft", "VALORANT", "Valorant",
+    "Roblox", "Supercell", "Garena", "Riot Games", "HoYoverse",
+    "EA SPORTS", "CS2", "MLBB", "CODM",
+]
+# If a translator still transliterates a game title, put the title back.
+AR_TITLE_FIXES = {
+    "ببجي موبايل": "PUBG Mobile", "فري فاير": "Free Fire",
+    "فورتنايت": "Fortnite", "فالورانت": "VALORANT",
+    "ماينكرافت": "Minecraft", "روبلوكس": "Roblox",
+    "ليج أوف ليجندز": "League of Legends",
+    "كول أوف ديوتي موبايل": "Call of Duty Mobile",
+    "كول أوف ديوتي": "Call of Duty",
+    "كاونتر سترايك 2": "Counter-Strike 2",
+    "كاونتر سترايك": "Counter-Strike 2",
+    "جينشين إمباكت": "Genshin Impact", "جينشين امباكت": "Genshin Impact",
+    "موبايل ليجندز": "Mobile Legends",
+    "براول ستارز": "Brawl Stars", "كلاش رويال": "Clash Royale",
+}
+
+
+def _term_pattern(term):
+    pat = re.escape(term).replace(r"\ ", r"\s+").replace(r"\-", r"[-\s]")
+    return re.compile(r"(?<![A-Za-z0-9])" + pat + r"(?![A-Za-z0-9])", re.I)
+
+
+def _protect_terms(text):
+    """Swap game titles for tokens so translation leaves them untouched."""
+    found = {}
+    for term in PROTECTED_TERMS:
+        def _swap(match):
+            token = "ZXQ%dQXZ" % len(found)
+            found[token] = match.group(0)
+            return token
+        text = _term_pattern(term).sub(_swap, text)
+    return text, found
+
+
+def _restore_terms(text, found):
+    for token, original in found.items():
+        num = token[3:-3]
+        text = re.sub(r"ZXQ\s*" + num + r"\s*QXZ", original, text, flags=re.I)
+    for ar, en in AR_TITLE_FIXES.items():
+        text = text.replace(ar, en)
+    return text
 
 
 def _mostly_arabic(text):
@@ -185,45 +239,112 @@ def _mostly_arabic(text):
     return arabic / len(letters) > 0.5
 
 
+def _needs_arabic(text):
+    """True when text still has real non-Arabic words (game titles aside)."""
+    stripped, _ = _protect_terms(text or "")
+    stripped = re.sub(r"ZXQ\d+QXZ", " ", stripped)
+    arabic = sum(1 for c in stripped if "\u0600" <= c <= "\u06ff")
+    other = sum(1 for c in stripped
+                if c.isalpha() and not ("\u0600" <= c <= "\u06ff"))
+    return other >= 3 and other > arabic
+
+
+def _ms_translate(text):
+    """Microsoft Edge translator: free, no key, works from servers."""
+    if time.time() - _MS_TOKEN["at"] > 480 or not _MS_TOKEN["value"]:
+        resp = requests.get("https://edge.microsoft.com/translate/auth",
+                            headers=HEADERS, timeout=20)
+        resp.raise_for_status()
+        _MS_TOKEN["value"] = resp.text.strip()
+        _MS_TOKEN["at"] = time.time()
+    resp = requests.post(
+        "https://api-edge.cognitive.microsofttranslator.com/translate"
+        "?api-version=3.0&to=ar",
+        json=[{"Text": text}],
+        headers={"Authorization": "Bearer " + _MS_TOKEN["value"],
+                 "Content-Type": "application/json"},
+        timeout=25)
+    resp.raise_for_status()
+    return resp.json()[0]["translations"][0]["text"]
+
+
+def _google_translate(text):
+    resp = requests.get(
+        "https://translate.googleapis.com/translate_a/single",
+        params={"client": "gtx", "sl": "auto", "tl": "ar", "dt": "t",
+                "q": text},
+        headers=HEADERS, timeout=20)
+    resp.raise_for_status()
+    data = resp.json()
+    return "".join(seg[0] for seg in data[0] if seg and seg[0])
+
+
+def _mymemory_translate(text):
+    source = "ru" if re.search(r"[\u0400-\u04ff]", text) else "en"
+    resp = requests.get(
+        "https://api.mymemory.translated.net/get",
+        params={"q": text[:450], "langpair": source + "|ar"},
+        headers=HEADERS, timeout=20)
+    resp.raise_for_status()
+    return resp.json()["responseData"]["translatedText"]
+
+
 def _translate_chunk(text):
+    providers = [_ms_translate, _google_translate]
     if GoogleTranslator is not None:
-        try:
-            out = GoogleTranslator(source="auto", target="ar").translate(text)
-            if out and out.strip() != text.strip():
-                return out
-        except Exception as exc:
-            print(f"  google translate failed: {exc}", file=sys.stderr)
-    if MyMemoryTranslator is not None:
-        try:
-            out = MyMemoryTranslator(source="en-GB", target="ar-SA").translate(text)
-            if out and out.strip() != text.strip():
-                return out
-        except Exception as exc:
-            print(f"  mymemory translate failed: {exc}", file=sys.stderr)
+        providers.append(
+            lambda t: GoogleTranslator(source="auto", target="ar").translate(t))
+    providers.append(_mymemory_translate)
+    for provider in providers:
+        for attempt in range(2):
+            try:
+                out = provider(text)
+                if out and out.strip() and out.strip() != text.strip():
+                    return out
+                break
+            except Exception as exc:
+                if attempt == 0:
+                    time.sleep(1.5)
+                    continue
+                print(f"  translate via {provider.__name__} failed: {exc}",
+                      file=sys.stderr)
     return text
 
 
+def _chunks(para, limit=900):
+    chunks, current = [], ""
+    for sentence in re.split(r"(?<=[.!?])\s+", para):
+        while len(sentence) > limit:  # one very long sentence: hard split
+            cut = sentence.rfind(" ", 0, limit)
+            if cut <= 0:
+                cut = limit
+            if current:
+                chunks.append(current)
+                current = ""
+            chunks.append(sentence[:cut].strip())
+            sentence = sentence[cut:].strip()
+        if len(current) + len(sentence) > limit and current:
+            chunks.append(current)
+            current = sentence
+        else:
+            current = (current + " " + sentence).strip()
+    if current:
+        chunks.append(current)
+    return [c for c in chunks if c]
+
+
 def translate_ar(text):
-    if not text or _mostly_arabic(text):
+    if not text or not _needs_arabic(text):
         return text
     if text in _TRANSLATE_CACHE:
         return _TRANSLATE_CACHE[text]
+    protected, found = _protect_terms(text)
     parts = []
-    for para in text.split("\n\n"):
+    for para in protected.split("\n\n"):
         para = para.strip()
-        if not para:
-            continue
-        chunks, current = [], ""
-        for sentence in re.split(r"(?<=[.!?])\s+", para):
-            if len(current) + len(sentence) > 900 and current:
-                chunks.append(current)
-                current = sentence
-            else:
-                current = (current + " " + sentence).strip()
-        if current:
-            chunks.append(current)
-        parts.append(" ".join(_translate_chunk(c) for c in chunks))
-    out = "\n\n".join(parts) or text
+        if para:
+            parts.append(" ".join(_translate_chunk(c) for c in _chunks(para)))
+    out = _restore_terms("\n\n".join(parts) or text, found)
     _TRANSLATE_CACHE[text] = out
     return out
 
@@ -569,23 +690,24 @@ def refresh_existing(existing, limit=200):
             story.get("sourceUrl") or "")
 
 
-def retranslate_existing(existing, limit=200):
+def retranslate_existing(existing):
+    """Translate every field that is still not Arabic: titles and summaries
+    for all stories first (they show on the home page), then bodies."""
     done = 0
-    for story in existing:
-        for en_key, ar_key in (("titleEn", "titleAr"),
-                               ("summaryEn", "summaryAr"),
-                               ("bodyEn", "bodyAr")):
-            en = (story.get(en_key) or "").strip()
-            ar = (story.get(ar_key) or "").strip()
-            if (en and ar == en and len(en) >= 12
-                    and not _mostly_arabic(en) and done < limit):
-                translated = translate_ar(en)
-                if translated and translated != en:
+    for keys in ((("titleEn", "titleAr"), ("summaryEn", "summaryAr")),
+                 (("bodyEn", "bodyAr"),)):
+        for story in existing:
+            for en_key, ar_key in keys:
+                en = (story.get(en_key) or "").strip()
+                ar = (story.get(ar_key) or "").strip()
+                if not en or (ar and not _needs_arabic(ar)):
+                    continue
+                translated = translate_ar(en) if _needs_arabic(en) else en
+                if translated and translated != ar:
                     story[ar_key] = translated
                     done += 1
     if done:
         print(f"  retranslated {done} fields")
-
 
 def main():
     existing = load_existing()
