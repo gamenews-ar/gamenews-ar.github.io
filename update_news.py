@@ -36,7 +36,7 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9",
 }
 NEWS_FILE = Path(__file__).with_name("news.json")
-MAX_NEW_PER_GAME = 5
+MAX_NEW_PER_GAME = 3
 MAX_KEEP_PER_GAME = 12
 MAX_TOTAL = 140
 MAX_AGE_DAYS = 90
@@ -177,6 +177,13 @@ def local_cover(slug):
 # ---------------------------------------------------------------- translation
 _TRANSLATE_CACHE = {}
 _MS_TOKEN = {"value": "", "at": 0.0}
+_MS_DISABLED = {"value": False}  # set after first auth failure (e.g. 404)
+_STARTED_AT = time.time()
+DEADLINE_SECONDS = 540  # hard stop: save and finish instead of hanging
+
+
+def _past_deadline():
+    return time.time() - _STARTED_AT > DEADLINE_SECONDS
 
 # Game titles (and company names) stay in English inside Arabic text.
 PROTECTED_TERMS = [
@@ -249,21 +256,34 @@ def _needs_arabic(text):
     return other >= 3 and other > arabic
 
 
-def _ms_translate(text):
-    """Microsoft Edge translator: free, no key, works from servers."""
+def _ms_token():
+    """Fetch/cache the Edge translator token; disable MS on any failure
+    so a dead auth endpoint is tried once per run, not once per chunk."""
+    if _MS_DISABLED["value"]:
+        raise RuntimeError("microsoft translator disabled after auth failure")
     if time.time() - _MS_TOKEN["at"] > 480 or not _MS_TOKEN["value"]:
-        resp = requests.get("https://edge.microsoft.com/translate/auth",
-                            headers=HEADERS, timeout=20)
-        resp.raise_for_status()
+        try:
+            resp = requests.get("https://edge.microsoft.com/translate/auth",
+                                headers=HEADERS, timeout=12)
+            resp.raise_for_status()
+        except Exception:
+            _MS_DISABLED["value"] = True
+            raise
         _MS_TOKEN["value"] = resp.text.strip()
         _MS_TOKEN["at"] = time.time()
+    return _MS_TOKEN["value"]
+
+
+def _ms_translate(text):
+    """Microsoft Edge translator: free, no key, works from servers."""
+    token = _ms_token()
     resp = requests.post(
         "https://api-edge.cognitive.microsofttranslator.com/translate"
         "?api-version=3.0&to=ar",
         json=[{"Text": text}],
-        headers={"Authorization": "Bearer " + _MS_TOKEN["value"],
+        headers={"Authorization": "Bearer " + token,
                  "Content-Type": "application/json"},
-        timeout=25)
+        timeout=15)
     resp.raise_for_status()
     return resp.json()[0]["translations"][0]["text"]
 
@@ -273,7 +293,7 @@ def _google_translate(text):
         "https://translate.googleapis.com/translate_a/single",
         params={"client": "gtx", "sl": "auto", "tl": "ar", "dt": "t",
                 "q": text},
-        headers=HEADERS, timeout=20)
+        headers=HEADERS, timeout=12)
     resp.raise_for_status()
     data = resp.json()
     return "".join(seg[0] for seg in data[0] if seg and seg[0])
@@ -281,16 +301,21 @@ def _google_translate(text):
 
 def _mymemory_translate(text):
     source = "ru" if re.search(r"[\u0400-\u04ff]", text) else "en"
-    resp = requests.get(
-        "https://api.mymemory.translated.net/get",
-        params={"q": text[:450], "langpair": source + "|ar"},
-        headers=HEADERS, timeout=20)
-    resp.raise_for_status()
-    return resp.json()["responseData"]["translatedText"]
+    parts = []
+    for chunk in _chunks(text, limit=450):
+        resp = requests.get(
+            "https://api.mymemory.translated.net/get",
+            params={"q": chunk, "langpair": source + "|ar"},
+            headers=HEADERS, timeout=12)
+        resp.raise_for_status()
+        parts.append(resp.json()["responseData"]["translatedText"])
+    return " ".join(parts)
 
 
 def _translate_chunk(text):
-    providers = [_ms_translate, _google_translate]
+    if _past_deadline():
+        return text
+    providers = [_google_translate, _ms_translate]
     if GoogleTranslator is not None:
         providers.append(
             lambda t: GoogleTranslator(source="auto", target="ar").translate(t))
@@ -303,8 +328,9 @@ def _translate_chunk(text):
                     return out
                 break
             except Exception as exc:
-                if attempt == 0:
-                    time.sleep(1.5)
+                if attempt == 0 and not (
+                        provider is _ms_translate and _MS_DISABLED["value"]):
+                    time.sleep(0.5)
                     continue
                 print(f"  translate via {provider.__name__} failed: {exc}",
                       file=sys.stderr)
@@ -353,19 +379,14 @@ def translate_ar(text):
 def _ms_translate_batch(texts):
     """Translate many texts in ONE Microsoft request (far fewer calls,
     so we do not hit rate limits halfway through the story list)."""
-    if time.time() - _MS_TOKEN["at"] > 480 or not _MS_TOKEN["value"]:
-        resp = requests.get("https://edge.microsoft.com/translate/auth",
-                            headers=HEADERS, timeout=20)
-        resp.raise_for_status()
-        _MS_TOKEN["value"] = resp.text.strip()
-        _MS_TOKEN["at"] = time.time()
+    token = _ms_token()
     resp = requests.post(
         "https://api-edge.cognitive.microsofttranslator.com/translate"
         "?api-version=3.0&to=ar",
         json=[{"Text": t} for t in texts],
-        headers={"Authorization": "Bearer " + _MS_TOKEN["value"],
+        headers={"Authorization": "Bearer " + token,
                  "Content-Type": "application/json"},
-        timeout=30)
+        timeout=15)
     resp.raise_for_status()
     return [item["translations"][0]["text"] for item in resp.json()]
 
@@ -381,7 +402,7 @@ def translate_many_ar(texts):
         elif text in _TRANSLATE_CACHE:
             results[i] = _TRANSLATE_CACHE[text]
         elif len(text) > 4500:
-            results[i] = translate_ar(text)
+            results[i] = text if _past_deadline() else translate_ar(text)
         else:
             pending.append(i)
     groups, current, total = [], [], 0
@@ -398,7 +419,8 @@ def translate_many_ar(texts):
         try:
             outs = _ms_translate_batch([p for p, _ in protected])
         except Exception as exc:
-            print(f"  batch translate failed: {exc}", file=sys.stderr)
+            if not _MS_DISABLED["value"]:
+                print(f"  batch translate failed: {exc}", file=sys.stderr)
             outs = []
         for (i, (_, found), out) in zip(group, protected, outs):
             restored = _restore_terms(out, found) if out else ""
@@ -407,7 +429,7 @@ def translate_many_ar(texts):
                 _TRANSLATE_CACHE[texts[i]] = restored
     for i in pending:
         if results[i] is None:
-            results[i] = translate_ar(texts[i])
+            results[i] = texts[i] if _past_deadline() else translate_ar(texts[i])
     return results
 
 
@@ -527,7 +549,7 @@ def decode_google_news_url(url):
     # New-style ids need Google's batchexecute endpoint.
     try:
         page = requests.get(f"https://news.google.com/rss/articles/{article_id}?oc=5",
-                            headers=HEADERS, timeout=20)
+                            headers=HEADERS, timeout=12)
         sig = re.search(r'data-n-a-sg="([^"]+)"', page.text)
         ts = re.search(r'data-n-a-ts="([^"]+)"', page.text)
         if not sig or not ts:
@@ -538,7 +560,7 @@ def decode_google_news_url(url):
         payload = {"f.req": json.dumps([[["Fbv4je", inner, None, "generic"]]])}
         resp = requests.post("https://news.google.com/_/DotsSplashUi/data/batchexecute",
                              headers={**HEADERS, "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
-                             data=payload, timeout=20)
+                             data=payload, timeout=12)
         for line in resp.text.splitlines():
             if "garturlres" in line or "http" in line:
                 found = re.findall(r"https?://[^\"\\ ]+", line)
@@ -554,7 +576,7 @@ def fetch_official_page(url, title=""):
     """Return (final_url, summary, body, image) from the real article page."""
     real_url = decode_google_news_url(url)
     try:
-        resp = requests.get(real_url, headers=HEADERS, timeout=25, allow_redirects=True)
+        resp = requests.get(real_url, headers=HEADERS, timeout=15, allow_redirects=True)
         final_url = resp.url
         if "news.google.com" in final_url:
             return real_url, "", "", ""
@@ -593,7 +615,7 @@ def fetch_official_page(url, title=""):
 def _bing_items(query):
     rss = ("https://www.bing.com/news/search?q=" + quote_plus(query)
            + "&format=rss&setlang=en-US")
-    resp = requests.get(rss, headers=HEADERS, timeout=25)
+    resp = requests.get(rss, headers=HEADERS, timeout=15)
     resp.raise_for_status()
     root = ET.fromstring(resp.content)
     items = []
@@ -610,6 +632,8 @@ def _bing_items(query):
 
 
 def fetch_bing_snippet(title, url):
+    if _past_deadline():
+        return "", ""
     domain = urlparse(url or "").netloc.replace("www.", "")
     queries = [f'"{title}" site:{domain}'] if domain else []
     queries.append(f'"{title}"')
@@ -640,6 +664,8 @@ def fetch_game_image(slug):
     Never returns empty: every card must show a picture."""
     if slug in _GAME_IMAGE_CACHE:
         return _GAME_IMAGE_CACHE[slug]
+    if _past_deadline():
+        return local_cover(slug)
     title = GAME_TITLES.get(slug, slug)
     image = ""
     for query in (f'"{title}" update', f'"{title}" game'):
@@ -662,7 +688,7 @@ def fetch_game_image(slug):
 def fetch_feed(query):
     rss = ("https://news.google.com/rss/search?q=" + quote_plus(query)
            + "&hl=en-US&gl=US&ceid=US:en")
-    resp = requests.get(rss, headers=HEADERS, timeout=25)
+    resp = requests.get(rss, headers=HEADERS, timeout=15)
     resp.raise_for_status()
     root = ET.fromstring(resp.content)
     items = []
@@ -707,19 +733,24 @@ def is_weak(story):
             or summary.lower() == title.lower())
 
 
-def refresh_existing(existing, limit=200):
+def refresh_existing(existing, limit=25):
     """Backfill body/image for stories saved before extraction existed,
     saved from Google News pages, or saved without a picture."""
     weak = [s for s in existing if is_weak(s) and s.get("sourceUrl")]
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=30)).date().isoformat()
+    weak = [s for s in weak if (s.get("publishedDate") or "") >= cutoff]
     weak.sort(key=lambda s: s.get("publishedDate", ""), reverse=True)
     for story in weak[:limit]:
+        if _past_deadline():
+            print("  deadline reached, skipping story refresh")
+            break
         was_junk = contains_junk((story.get("summaryEn") or "")
                                  + " " + (story.get("bodyEn") or ""))
         final_url, summary, body, image = fetch_official_page(
             story["sourceUrl"], story.get("titleEn", ""))
         if final_url and "news.google.com" not in final_url:
             story["sourceUrl"] = final_url
-        if (not body or len(summary) < 60 or bad_image(image)) and (
+        if (not body or len(summary) < 60) and (
                 "news.google.com" not in (story.get("sourceUrl") or "")):
             snippet, snippet_image = fetch_bing_snippet(
                 story.get("titleEn", ""), story.get("sourceUrl", ""))
@@ -770,6 +801,12 @@ def retranslate_existing(existing, phases=None):
                     jobs.append((story, ar_key, en))
         if not jobs:
             continue
+        if keys == (("bodyEn", "bodyAr"),):
+            jobs.sort(key=lambda j: j[0].get("publishedDate", ""), reverse=True)
+            jobs = jobs[:30]
+        if _past_deadline():
+            print("  deadline reached, skipping retranslation")
+            break
         translated = translate_many_ar([en for _, _, en in jobs])
         for (story, ar_key, _), out in zip(jobs, translated):
             if out and out != (story.get(ar_key) or "").strip():
@@ -804,6 +841,9 @@ def main():
     new_stories = []
 
     for slug, query, source_name in GAMES:
+        if _past_deadline():
+            print("Deadline reached, saving what we have")
+            break
         print(f"[{slug}] searching official news...")
         try:
             items = fetch_feed(query)
@@ -812,7 +852,7 @@ def main():
             continue
         added = 0
         for item in items:
-            if added >= MAX_NEW_PER_GAME:
+            if added >= MAX_NEW_PER_GAME or _past_deadline():
                 break
             if item["published"] < cutoff or is_non_news(item["title"]):
                 continue
@@ -827,7 +867,7 @@ def main():
                 continue
             if is_non_news(item["title"], final_url):
                 continue
-            if not body or len(summary) < 60 or bad_image(image):
+            if not body or len(summary) < 60:
                 snippet, snippet_image = fetch_bing_snippet(
                     item["title"], final_url)
                 if snippet:
