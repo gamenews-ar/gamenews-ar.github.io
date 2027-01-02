@@ -179,11 +179,11 @@ const storyImg=s=>goodImg(s.imageUrl)?s.imageUrl:game(s.gameSlug).img;
 const cat=s=>(CATS[s.category]||CATS.update)[lang==='ar'?0:1];
 const fmtDate=d=>{try{return new Date(d).toLocaleDateString(lang==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}};
 
-const GAME_NAMES=['Mobile Legends: Bang Bang','Call of Duty: Mobile','Call of Duty Mobile','League of Legends','Counter-Strike 2','EA SPORTS FC 27','EA Sports FC 27','EA SPORTS FC','Genshin Impact','PUBG Mobile','Mobile Legends','Call of Duty','Brawl Stars','Clash Royale','Free Fire','Fortnite','Minecraft','VALORANT','Valorant','Roblox','Supercell','Garena','Riot Games','HoYoverse','EA SPORTS','CS2','MLBB','CODM'];
+const GAME_NAMES=['Mobile Legends: Bang Bang','Call of Duty: Mobile','Call of Duty Mobile','League of Legends','Counter-Strike 2','EA SPORTS FC 27','EA Sports FC 27','EA SPORTS FC','Genshin Impact','PUBG Mobile','Mobile Legends','Call of Duty','Brawl Stars','Clash Royale','Free Fire','Fortnite','Minecraft','VALORANT','Valorant','Roblox','Supercell','Garena','Riot Games','HoYoverse','EA SPORTS','CS2','MLBB','CODM','Football Ultimate Team','Ultimate Team','Running Riot','Winter Wildcards','Winter Wonders','Team of the Year','TOTY','EA SPORTS FC Mobile','FC Mobile'];
 function needsAr(t){if(!t)return false;let s=String(t);GAME_NAMES.forEach(n=>{s=s.split(n).join(' ')});
  const ar=(s.match(/[\u0600-\u06FF]/g)||[]).length,other=(s.match(/[A-Za-z\u0400-\u04FF]/g)||[]).length;
  return other>=3&&other>ar}
-let arCache={};try{arCache=JSON.parse(localStorage.getItem('arTrCache')||'{}')}catch(e){}
+let arCache={};try{arCache=JSON.parse(localStorage.getItem('arTrCacheV2')||'{}')}catch(e){}
 let arFixing=false;const bodyTried=new Set();
 function protectNames(t){const found={};GAME_NAMES.forEach(n=>{if(t.includes(n)){const tok='ZXQ'+Object.keys(found).length+'QXZ';found[tok]=n;t=t.split(n).join(tok)}});return[t,found]}
 function restoreNames(t,found){Object.keys(found).forEach(tok=>{t=t.replace(new RegExp(tok.replace(/(\d+)/,'\\s*$1\\s*'),'gi'),found[tok])});return t}
@@ -211,14 +211,14 @@ async function fixArabic(){if(lang!=='ar'||arFixing||!stories.length)return;arFi
  await Promise.all([worker(),worker(),worker(),worker()]);
  stories.forEach(s=>{[['titleEn','titleAr'],['summaryEn','summaryAr']].forEach(([ek,ak])=>{
   if(s[ek]&&arCache[s[ek]]&&needsAr(s[ak]||s[ek])){s[ak]=arCache[s[ek]];changed=true}})});
- try{localStorage.setItem('arTrCache',JSON.stringify(arCache))}catch(e){}
+ try{localStorage.setItem('arTrCacheV2',JSON.stringify(arCache))}catch(e){}
  arFixing=false;if(changed&&lang==='ar')render(true)}
 async function fixBody(s){if(lang!=='ar'||bodyTried.has(s.id))return;bodyTried.add(s.id);
  const src=s.bodyEn||'';if(!src||!needsAr(s.bodyAr||src))return;
  try{const paras=src.split(/\n\s*\n/).filter(Boolean),out=[];
   for(const p of paras){out.push(arCache[p]||await trOne(p));arCache[p]=out[out.length-1]}
   s.bodyAr=out.join('\n\n');
-  try{localStorage.setItem('arTrCache',JSON.stringify(arCache))}catch(e){}
+  try{localStorage.setItem('arTrCacheV2',JSON.stringify(arCache))}catch(e){}
   if(lang==='ar')render(true)}catch(e){}}
 function thumb(s,h){const g=game(s.gameSlug);
  return `<div class="thumb" ${h?`style="height:${h}px"`:''};background:linear-gradient(135deg,${g.c[0]},${g.c[1]})"><img src="${esc(storyImg(s))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${g.img}'"></picture><div class="gname">${esc(g[lang])}</div></div>`}
