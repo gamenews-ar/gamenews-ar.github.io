@@ -51,7 +51,7 @@ GAMES = [
     ("roblox", "site:corp.roblox.com OR site:blog.roblox.com", "Roblox"),
     ("league-of-legends", "site:leagueoflegends.com", "League of Legends"),
     ("call-of-duty-mobile", 'site:callofduty.com "Call of Duty: Mobile"', "Call of Duty"),
-    ("ea-sports-fc-27", 'site:ea.com "EA SPORTS FC"', "EA SPORTS"),
+    ("ea-sports-fc-27", "site:ea.com/games/ea-sports-fc/fc-27/news", "EA SPORTS"),
     ("counter-strike-2", 'site:counter-strike.net OR site:store.steampowered.com "Counter-Strike 2"', "Counter-Strike 2"),
     ("genshin-impact", "site:genshin.hoyoverse.com", "Genshin Impact"),
     ("mobile-legends", "site:mobilelegends.com", "Mobile Legends"),
@@ -100,6 +100,8 @@ JUNK_PHRASES = [
     "we use cookies", "cookie policy", "accept all cookies",
     "subscribe to our newsletter", "sign up for our newsletter",
     "all rights reserved", "privacy policy", "terms of service",
+    "automated queries", "can't process your request",
+    "cannot process your request", "unusual traffic",
 ]
 NON_NEWS_PATTERNS = [
     "cookies policy", "cookie policy", "privacy policy", "terms of service",
@@ -107,7 +109,11 @@ NON_NEWS_PATTERNS = [
     "help center", "support center", "sign in", "log in", "login",
     "create account", "careers", "about us", "contact us",
     "community forum", "answers.ea.com", "/forums/", "/forum/",
-    "match history", "download page",
+    "forums.ea.com", "help.ea.com", "community.ea.com", "answers.",
+    "/discussions/", "/discussion/", "match history", "download page",
+    "please bring back", "wrongfully banned", "please support",
+    "bug report", "account banned", "banned from ea",
+    "responsiveness issues", "automated queries",
 ]
 
 
@@ -131,13 +137,32 @@ def contains_junk(text):
     return any(p in low for p in JUNK_PHRASES)
 
 
-def is_non_news(title, url=""):
-    hay = ((title or "") + " " + (url or "")).lower()
+def is_non_news(title, url="", text=""):
+    hay = ((title or "") + " " + (url or "") + " " + (text or "")).lower()
     if any(p in hay for p in NON_NEWS_PATTERNS):
         return True
     if re.search(r"/(download|support|help|login|signin|store|shop)(/|$|\?)", hay):
         return True
+    # Forum complaint / request titles, e.g. "Please Bring Back ...",
+    # "Please Support ...", "Help ...", "Why was I banned ..."
+    if re.match(r"\s*(please|help|support request|why (was|am|is)|"
+                r"how (do|can) i|fix this|bring back)\b",
+                (title or "").lower()):
+        return True
     return False
+
+
+def is_official_story_url(slug, url):
+    """Extra URL allowlist for games whose official domain also hosts
+    forums/support. Undecoded Google News links pass (cannot verify),
+    but a decoded FC link must be an official FC news article."""
+    url = url or ""
+    if slug == "ea-sports-fc-27" and url and "news.google.com" not in url:
+        parsed = urlparse(url)
+        return (parsed.netloc.lower().endswith("ea.com")
+                and "/games/ea-sports-fc/" in parsed.path.lower()
+                and "/news/" in parsed.path.lower())
+    return True
 
 
 def passes_strict(slug, title, url="", body=""):
@@ -815,18 +840,84 @@ def retranslate_existing(existing, phases=None):
     if done:
         print(f"  retranslated {done} fields")
 
+MANUAL_STORIES = [
+    {
+        "gameSlug": "ea-sports-fc-27",
+        "category": "event",
+        "titleEn": "Running Riot Event Launches in EA SPORTS FC 27 Ultimate Team",
+        "titleAr": "انطلاق حدث Running Riot في Ultimate Team بلعبة EA SPORTS FC 27",
+        "summaryEn": ("The Running Riot event rewards players in red-hot form "
+                      "during the first half of the season with in-game "
+                      "upgrades in Ultimate Team."),
+        "summaryAr": ("حدث Running Riot بيكافئ اللاعبين اللي مستواهم مرتفع "
+                      "بالنصف الأول من الموسم بترقيات داخل اللعبة في "
+                      "Ultimate Team."),
+        "bodyEn": ("EA SPORTS has launched the Running Riot event in "
+                   "Ultimate Team, rewarding players who have been in "
+                   "red-hot form during the first half of the season with "
+                   "in-game upgrades.\n\n"
+                   "Thirty players have entered the FUT Player Items pool "
+                   "in Packs, with 11 more earnable through Squad Building "
+                   "Challenges, Objectives, and more. Puzzle SBCs began on "
+                   "New Year's Day alongside daily Player SBCs and new "
+                   "Evolutions, plus an event mode with three-minute halves."),
+        "bodyAr": ("أطلقت EA SPORTS حدث Running Riot في Ultimate Team، "
+                   "وبيكافئ اللاعبين اللي مستواهم مرتفع بالنصف الأول من "
+                   "الموسم بترقيات داخل اللعبة.\n\n"
+                   "دخل 30 لاعباً لحزمة عناصر اللاعبين بالباكات، وفي 11 "
+                   "لاعباً إضافياً بينكسبوا من تحديات بناء التشكيلة "
+                   "والأهداف وغيرها. وبلشت تحديات Puzzle SBC من يوم رأس "
+                   "السنة مع تحديات لاعبين يومية وتطويرات جديدة، وفي طور "
+                   "حدث بمباريات من شوطين مدة كل شوط 3 دقائق."),
+        "publishedDate": "2027-01-01",
+        "sourceName": "EA SPORTS",
+        "sourceUrl": "https://www.ea.com/games/ea-sports-fc/fc-27/news/fc-27-running-riot",
+    },
+]
+
+
+def seed_manual_stories(existing):
+    """Add hand-checked official stories the feed missed. Deduped by
+    source URL and normalized title, so re-runs never duplicate them."""
+    urls = {s.get("sourceUrl", "") for s in existing}
+    titles = {re.sub(r"\W+", "", (s.get("titleEn") or "").lower())
+              for s in existing}
+    for manual in MANUAL_STORIES:
+        title_key = re.sub(r"\W+", "", manual["titleEn"].lower())
+        if manual["sourceUrl"] in urls or title_key in titles:
+            continue
+        story = dict(manual)
+        story["id"] = (manual["gameSlug"] + "-"
+                       + hashlib.sha1(manual["sourceUrl"].encode())
+                       .hexdigest()[:12])
+        story["imageUrl"] = local_cover(manual["gameSlug"])
+        story["addedAt"] = datetime.now(timezone.utc).isoformat()
+        existing.append(story)
+        print(f"  + manual story: {manual['titleEn'][:80]}")
+    return existing
+
+
 def main():
     existing = load_existing()
     existing = [s for s in existing if passes_strict(
         s.get("gameSlug", ""), s.get("titleEn") or "",
         s.get("sourceUrl") or "", s.get("bodyEn") or "")
-        and not is_non_news(s.get("titleEn") or "", s.get("sourceUrl") or "")]
+        and is_official_story_url(s.get("gameSlug", ""),
+                                  s.get("sourceUrl") or "")
+        and not is_non_news(s.get("titleEn") or "", s.get("sourceUrl") or "",
+                            (s.get("summaryEn") or "") + " "
+                            + (s.get("bodyEn") or ""))]
     retranslate_existing(existing, ((("titleEn", "titleAr"), ("summaryEn", "summaryAr")),))
     refresh_existing(existing)
     existing = [s for s in existing if passes_strict(
         s.get("gameSlug", ""), s.get("titleEn") or "",
         s.get("sourceUrl") or "", s.get("bodyEn") or "")
-        and not is_non_news(s.get("titleEn") or "", s.get("sourceUrl") or "")]
+        and is_official_story_url(s.get("gameSlug", ""),
+                                  s.get("sourceUrl") or "")
+        and not is_non_news(s.get("titleEn") or "", s.get("sourceUrl") or "",
+                            (s.get("summaryEn") or "") + " "
+                            + (s.get("bodyEn") or ""))]
+    existing = seed_manual_stories(existing)
     # Guarantee: no saved story is left without a picture.
     for story in existing:
         if not story.get("imageUrl") or (
@@ -865,7 +956,9 @@ def main():
                 continue
             if not passes_strict(slug, item["title"], final_url, body):
                 continue
-            if is_non_news(item["title"], final_url):
+            if is_non_news(item["title"], final_url, body):
+                continue
+            if not is_official_story_url(slug, final_url):
                 continue
             if not body or len(summary) < 60:
                 snippet, snippet_image = fetch_bing_snippet(
