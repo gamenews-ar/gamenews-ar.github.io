@@ -220,6 +220,9 @@ PROTECTED_TERMS = [
     "Free Fire", "Fortnite", "Minecraft", "VALORANT", "Valorant",
     "Roblox", "Supercell", "Garena", "Riot Games", "HoYoverse",
     "EA SPORTS", "CS2", "MLBB", "CODM",
+    # Official mode/event names are proper names too.
+    "Football Ultimate Team", "Ultimate Team", "Running Riot",
+    "Winter Wildcards", "Winter Wonders", "Team of the Year", "TOTY",
 ]
 # If a translator still transliterates a game title, put the title back.
 AR_TITLE_FIXES = {
@@ -845,12 +848,12 @@ MANUAL_STORIES = [
         "gameSlug": "ea-sports-fc-27",
         "category": "event",
         "titleEn": "Running Riot Event Launches in EA SPORTS FC 27 Ultimate Team",
-        "titleAr": "انطلاق حدث Running Riot في Ultimate Team بلعبة EA SPORTS FC 27",
+        "titleAr": "انطلاق فعالية Running Riot في Ultimate Team بلعبة EA SPORTS FC 27",
         "summaryEn": ("The Running Riot event rewards players in red-hot form "
                       "during the first half of the season with in-game "
                       "upgrades in Ultimate Team."),
-        "summaryAr": ("حدث Running Riot بيكافئ اللاعبين اللي مستواهم مرتفع "
-                      "بالنصف الأول من الموسم بترقيات داخل اللعبة في "
+        "summaryAr": ("تكافئ فعالية Running Riot اللاعبين المتألقين في "
+                      "النصف الأول من الموسم بترقيات داخل اللعبة في "
                       "Ultimate Team."),
         "bodyEn": ("EA SPORTS has launched the Running Riot event in "
                    "Ultimate Team, rewarding players who have been in "
@@ -861,14 +864,15 @@ MANUAL_STORIES = [
                    "Challenges, Objectives, and more. Puzzle SBCs began on "
                    "New Year's Day alongside daily Player SBCs and new "
                    "Evolutions, plus an event mode with three-minute halves."),
-        "bodyAr": ("أطلقت EA SPORTS حدث Running Riot في Ultimate Team، "
-                   "وبيكافئ اللاعبين اللي مستواهم مرتفع بالنصف الأول من "
-                   "الموسم بترقيات داخل اللعبة.\n\n"
-                   "دخل 30 لاعباً لحزمة عناصر اللاعبين بالباكات، وفي 11 "
-                   "لاعباً إضافياً بينكسبوا من تحديات بناء التشكيلة "
-                   "والأهداف وغيرها. وبلشت تحديات Puzzle SBC من يوم رأس "
-                   "السنة مع تحديات لاعبين يومية وتطويرات جديدة، وفي طور "
-                   "حدث بمباريات من شوطين مدة كل شوط 3 دقائق."),
+        "bodyAr": ("أطلقت EA SPORTS فعالية Running Riot في Ultimate Team، "
+                   "وهي تكافئ اللاعبين المتألقين في النصف الأول من الموسم "
+                   "بترقيات داخل اللعبة.\n\n"
+                   "دخل 30 لاعباً إلى مجموعة عناصر اللاعبين في الحزم، "
+                   "ويمكن الحصول على 11 لاعباً إضافياً من تحديات بناء "
+                   "التشكيلة والأهداف وغيرها. وبدأت تحديات Puzzle SBC "
+                   "في يوم رأس السنة إلى جانب تحديات لاعبين يومية "
+                   "وتطويرات جديدة، إضافة إلى طور فعالية بشوطين مدة "
+                   "كل منهما 3 دقائق."),
         "publishedDate": "2027-01-01",
         "sourceName": "EA SPORTS",
         "sourceUrl": "https://www.ea.com/games/ea-sports-fc/fc-27/news/fc-27-running-riot",
@@ -877,14 +881,34 @@ MANUAL_STORIES = [
 
 
 def seed_manual_stories(existing):
-    """Add hand-checked official stories the feed missed. Deduped by
-    source URL and normalized title, so re-runs never duplicate them."""
-    urls = {s.get("sourceUrl", "") for s in existing}
-    titles = {re.sub(r"\W+", "", (s.get("titleEn") or "").lower())
-              for s in existing}
+    """Add or refresh hand-checked official stories.
+
+    Matching by source URL or normalized English title prevents duplicates.
+    Refreshing matters because an earlier automatic translation may have
+    overwritten the checked Arabic title/summary/body.
+    """
     for manual in MANUAL_STORIES:
         title_key = re.sub(r"\W+", "", manual["titleEn"].lower())
-        if manual["sourceUrl"] in urls or title_key in titles:
+        match = None
+        for story in existing:
+            story_title_key = re.sub(
+                r"\W+", "", (story.get("titleEn") or "").lower())
+            if (story.get("sourceUrl") == manual["sourceUrl"]
+                    or story_title_key == title_key):
+                match = story
+                break
+        if match is not None:
+            image_url = match.get("imageUrl")
+            added_at = match.get("addedAt")
+            story_id = match.get("id")
+            match.update(manual)
+            if image_url:
+                match["imageUrl"] = image_url
+            if added_at:
+                match["addedAt"] = added_at
+            if story_id:
+                match["id"] = story_id
+            print(f"  = manual story refreshed: {manual['titleEn'][:80]}")
             continue
         story = dict(manual)
         story["id"] = (manual["gameSlug"] + "-"
@@ -894,6 +918,26 @@ def seed_manual_stories(existing):
         story["addedAt"] = datetime.now(timezone.utc).isoformat()
         existing.append(story)
         print(f"  + manual story: {manual['titleEn'][:80]}")
+    return existing
+
+
+def apply_arabic_title_corrections(existing):
+    """Fix known literal machine translations of official event names."""
+    for story in existing:
+        title_en = (story.get("titleEn") or "").lower()
+        if "winter wildcards" in title_en:
+            story["titleAr"] = (
+                "فعالية Winter Wildcards في Football Ultimate Team™ 27")
+            story["summaryAr"] = (
+                "استعد لفصل الشتاء مع Winter Wildcards في "
+                "Football Ultimate Team™، حيث يتصدر الأيقونات وأبطال "
+                "العطلات الفعالية.")
+        elif "winter wonders" in title_en:
+            story["titleAr"] = (
+                "احتفل بالموسم مع Winter Wonders في EA SPORTS FC™ Mobile")
+        elif "toty edition" in title_en:
+            story["titleAr"] = (
+                "معلومات إصدار TOTY للعبة EA SPORTS FC™ 27")
     return existing
 
 
@@ -918,6 +962,7 @@ def main():
                             (s.get("summaryEn") or "") + " "
                             + (s.get("bodyEn") or ""))]
     existing = seed_manual_stories(existing)
+    existing = apply_arabic_title_corrections(existing)
     # Guarantee: no saved story is left without a picture.
     for story in existing:
         if not story.get("imageUrl") or (
