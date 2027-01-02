@@ -174,6 +174,7 @@ const game=slug=>GAMES.find(g=>g.slug===slug)||GAMES[0];
 const title=s=>lang==='ar'?(s.titleAr||s.titleEn):(s.titleEn||s.titleAr);
 const summary=s=>lang==='ar'?(s.summaryAr||s.summaryEn):(s.summaryEn||s.summaryAr);
 const body=s=>lang==='ar'?(s.bodyAr||s.bodyEn||''):(s.bodyEn||s.bodyAr||'');
+const badStory=s=>/cookies\.fld|\.xml\b|item\d{3,}|https?:\/\/|www\.|\.com\/|\.fld\//i.test(`${s.titleEn||''} ${s.titleAr||''}`);
 const goodImg=u=>!!u&&!/news\.google|gstatic|googleusercontent|google-news|googlenews/i.test(u);
 const storyImg=s=>goodImg(s.imageUrl)?s.imageUrl:game(s.gameSlug).img;
 const cat=s=>(CATS[s.category]||CATS.update)[lang==='ar'?0:1];
@@ -342,7 +343,7 @@ function render(keepScroll){const keepY=keepScroll?window.scrollY:0;document.doc
 $('#langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';localStorage.setItem('siteLang',lang);render();fixArabic()};
 addEventListener('hashchange',()=>render());
 fetch('news.json?t='+Date.now()).then(r=>r.json()).then(d=>{
- stories=(d.stories||[]).sort((a,b)=>String(b.publishedDate).localeCompare(String(a.publishedDate)));
+ stories=(d.stories||[]).filter(s=>!badStory(s)).sort((a,b)=>String(b.publishedDate).localeCompare(String(a.publishedDate)));
  updatedAt=d.updatedAt||null;fixArabic();GAMES.slice(0,3).forEach(g=>{const i=new Image();i.src=innerWidth<=700?g.heroM:g.hero});render();
 }).catch(()=>render());
 render();

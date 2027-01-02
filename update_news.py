@@ -139,6 +139,13 @@ def contains_junk(text):
 
 def is_non_news(title, url="", text=""):
     hay = ((title or "") + " " + (url or "") + " " + (text or "")).lower()
+    # Broken feed items sometimes use a URL fragment or XML file as title,
+    # e.g. "e.com/cookies.fld/item0003.xml". Never publish those.
+    if re.search(r"(cookies\.fld|\.xml\b|item\d{3,}|https?://|www\.|"
+                 r"\.com/|\.fld/)", (title or "").lower()):
+        return True
+    if re.search(r"\.xml(?:\?|$)", (url or "").lower()):
+        return True
     if any(p in hay for p in NON_NEWS_PATTERNS):
         return True
     if re.search(r"/(download|support|help|login|signin|store|shop)(/|$|\?)", hay):
